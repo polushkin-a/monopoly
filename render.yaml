@@ -1,0 +1,27 @@
+# The server with the tables for the site on GitHub Pages.
+services:
+  - type: web
+    name: city-estates
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    # A deploy interrupts the games, so new drawings do not cause one.
+    buildFilter:
+      paths:
+        - server.js
+        - rooms.js
+        - saves.js
+        - physics.js
+        - shared/**
+        - src/events.js
+        - package-lock.json
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "24"
+      - key: SITE
+        value: https://polushkin-a.github.io/monopoly/

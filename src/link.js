@@ -1,9 +1,18 @@
 // Files of public/. A site may live in a folder, as on GitHub Pages.
 export const file = (path) => (import.meta.env?.BASE_URL ?? "/") + path;
 
-// "npm run build:pages" makes a site without a server: the table is run by the
-// player's own browser, so there are only bots to play with.
-export const local = import.meta.env?.VITE_LOCAL === "1";
+// Where the tables are. Undefined: on the server that gave this page. The site on
+// GitHub Pages names another one in .env.pages; with an empty line there it has no
+// server at all, and there are only bots to play with.
+export const server = import.meta.env?.VITE_SERVER;
+export const local = server === "";
+
+// Nobody else can come to such a game, so that site runs it in the browser, even
+// while a free server is asleep.
+export const alone = (m) =>
+  m.type === "create"
+    ? !!m.demo
+    : m.type === "restore" && m.save?.seats?.length === 1;
 
 export class LocalSocket {
   readyState = 0;
@@ -32,11 +41,7 @@ export class LocalSocket {
     queueMicrotask(() => this.onclose?.());
   }
 }
-export const openSocket = () =>
-  local
+export const openSocket = (own = local) =>
+  own
     ? new LocalSocket()
-    : new WebSocket(
-        (location.protocol === "https:" ? "wss:" : "ws:") +
-          "//" +
-          location.host,
-      );
+    : new WebSocket((server || location.origin).replace(/^http/, "ws"));

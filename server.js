@@ -26,9 +26,13 @@ const mime = {
 server.on("request", async (req, res) => {
   if (vite) return vite.middlewares(req, res);
   try {
-    const pathname = decodeURIComponent(
-      new URL(req.url, "http://localhost").pathname,
-    );
+    const { pathname: raw, search } = new URL(req.url, "http://localhost");
+    // On Render only the tables live here, the page is on GitHub Pages.
+    if (process.env.SITE) {
+      res.writeHead(302, { Location: process.env.SITE + search });
+      return res.end();
+    }
+    const pathname = decodeURIComponent(raw);
     let file = path.resolve(root, "." + pathname);
     if (!file.startsWith(root + path.sep) && file !== root) throw Error();
     if (file === root) file = path.join(root, "index.html");

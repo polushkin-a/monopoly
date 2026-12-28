@@ -3,7 +3,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { randomInt, sha256 } from "./shared/random.js";
-import { LocalSocket } from "./src/link.js";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import http from "node:http";
+import { alone, LocalSocket } from "./src/link.js";
 
 test("the own SHA-256 agrees with Node.js", () => {
   for (const n of [0, 1, 36, 55, 56, 63, 64, 65, 119, 120, 500]) {
@@ -50,3 +53,56 @@ test("a game with bots goes on without a server", async () => {
   await until((m) => m.type === "left");
   ws.close();
 });
+test("only games nobody can join are played in the browser", () => {
+  assert.ok(alone({ type: "create", demo: true }));
+  assert.ok(!alone({ type: "create", open: true }));
+  assert.ok(alone({ type: "restore", save: { seats: ["a"] } }));
+  assert.ok(!alone({ type: "restore", save: { seats: ["a", null] } }));
+  assert.ok(!alone({ type: "restore", save: null }));
+  assert.ok(!alone({ type: "join" }));
+});
+test(
+  "the server of the site has tables and sends browsers to the page",
+  { timeout: 15000 },
+  async (t) => {
+    const child = spawn(process.execPath, ["server.js"], {
+      env: {
+        ...process.env,
+        NODE_ENV: "production",
+        PORT: "0",
+        SITE: "https://example.test/monopoly/",
+      },
+      windowsHide: true,
+    });
+    t.after(() => child.kill());
+    const [line] = await once(child.stdout, "data");
+    const port = line.toString().match(/localhost:(\d+)/)[1];
+    const get = async (path) => {
+      const [res] = await once(
+        http.get({ host: "127.0.0.1", port, path }),
+        "response",
+      );
+      res.resume();
+      return res;
+    };
+    // A broken address must not stop the server.
+    assert.equal((await get("//")).statusCode, 404);
+    const res = await get("/?room=123456");
+    assert.equal(res.statusCode, 302);
+    assert.equal(
+      res.headers.location,
+      "https://example.test/monopoly/?room=123456",
+    );
+    const ws = new WebSocket("ws://127.0.0.1:" + port);
+    await once(ws, "open");
+    ws.send(JSON.stringify({ type: "create", name: "Я" }));
+    // The page says "ping" at a table to keep a free server awake.
+    ws.send(JSON.stringify({ type: "ping" }));
+    ws.send(JSON.stringify({ type: "bots", count: 2 }));
+    const inbox = [];
+    ws.onmessage = (e) => inbox.push(JSON.parse(e.data));
+    while (!inbox.some((m) => m.bots === 2)) await once(ws, "message");
+    assert.ok(!inbox.some((m) => m.type === "error"));
+    ws.close();
+  },
+);

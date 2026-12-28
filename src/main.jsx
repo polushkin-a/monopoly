@@ -46,7 +46,7 @@ import {
 import { Home, Room, download } from "./Lobby.jsx";
 import { changes, stepSounds } from "./events.js";
 import { loadModels } from "./figures.js";
-import { local, openSocket } from "./link.js";
+import { alone, local, openSocket, server } from "./link.js";
 import { play, unlockSound } from "./sound.js";
 import { cssVars, modes, palettes, resolve } from "./theme.js";
 import { liquidValue } from "../shared/board.js";
@@ -163,6 +163,9 @@ export function App({ initial = null, initialModal = "" }) {
     serial = useRef(0),
     stage = useRef(null);
   const socket = useRef(null),
+    // The message that opened a game run by this browser, and a way to switch.
+    solo = useRef(null),
+    reopen = useRef(null),
     controls = useRef(null),
     soundRef = useRef(false);
   const [paused, setPaused] = useState(false);
@@ -330,6 +333,13 @@ export function App({ initial = null, initialModal = "" }) {
       later(() => addFx([...transfers, ...moved], 2900), pay);
   };
   function send(m) {
+    if (server && alone(m)) {
+      if (!solo.current) {
+        solo.current = signed(m);
+        reopen.current();
+      }
+      return true;
+    }
     if (socket.current?.readyState === 1) {
       socket.current.send(JSON.stringify(signed(m)));
       return true;
@@ -349,7 +359,8 @@ export function App({ initial = null, initialModal = "" }) {
     let stopped = false,
       timer;
     function connect() {
-      const ws = openSocket();
+      const own = local || !!solo.current,
+        ws = openSocket(own);
       socket.current = ws;
       ws.onopen = () => {
         setConnected(true);
@@ -360,12 +371,10 @@ export function App({ initial = null, initialModal = "" }) {
         ws.send(
           JSON.stringify(
             // An invitation to another table wins over the one left in this tab.
-            // Without a server the table is gone with the page, only the save is left.
-            session &&
-              !local &&
-              (!invitation() || invitation() === session.code)
-              ? { type: "resume", ...session }
-              : signed({ type: "lobby" }),
+            solo.current ??
+              (session && (!invitation() || invitation() === session.code)
+                ? { type: "resume", ...session }
+                : signed({ type: "lobby" })),
           ),
         );
       };
@@ -439,10 +448,12 @@ export function App({ initial = null, initialModal = "" }) {
       };
       function receive(m) {
         if (m.type === "session") {
-          sessionStorage.setItem(
-            "city-session",
-            JSON.stringify({ code: m.code, token: m.token }),
-          );
+          // A table in this browser is gone with the page, only the save is left.
+          if (!own)
+            sessionStorage.setItem(
+              "city-session",
+              JSON.stringify({ code: m.code, token: m.token }),
+            );
           if (!saved("city-player", null)) save("city-player", m.token);
           setError("");
           setInvite(null);
@@ -461,7 +472,10 @@ export function App({ initial = null, initialModal = "" }) {
           setModal("");
           setSelected(null);
           if (m.message) setError(m.message);
-          ws.send(JSON.stringify(signed({ type: "lobby" })));
+          if (solo.current) {
+            solo.current = null;
+            reopen.current();
+          } else ws.send(JSON.stringify(signed({ type: "lobby" })));
         }
         if (m.type === "replaced") {
           stopped = true;
@@ -472,6 +486,7 @@ export function App({ initial = null, initialModal = "" }) {
           const before = previous.current;
           if (m.save) setSaves(keep(m.save));
           delete m.save;
+          m.solo = own;
           if (m.code !== before?.code) {
             setSelected(null);
             setModal("");
@@ -489,7 +504,15 @@ export function App({ initial = null, initialModal = "" }) {
           stage.current(before, m);
         }
         if (m.type === "error") {
-          setError(m.message);
+          setError(
+            m.operation === "resume"
+              ? "Этого стола больше нет. Хозяин может продолжить партию из «Прошлых партий»."
+              : m.message,
+          );
+          if (solo.current && !previous.current) {
+            solo.current = null;
+            reopen.current();
+          }
           if (m.operation === "resume") {
             sessionStorage.removeItem("city-session");
             previous.current = null;
@@ -499,13 +522,27 @@ export function App({ initial = null, initialModal = "" }) {
         }
       }
       ws.onclose = () => {
+        if (socket.current !== ws) return;
         setConnected(false);
         if (!stopped) timer = setTimeout(connect, 1800);
       };
     }
+    reopen.current = () => {
+      const old = socket.current;
+      clearTimeout(timer);
+      setConnected(false);
+      connect();
+      old.close();
+    };
     connect();
+    // A free server falls asleep after 15 minutes of silence and forgets its tables.
+    const awake = setInterval(() => {
+      if (previous.current && socket.current.readyState === 1)
+        socket.current.send('{"type":"ping"}');
+    }, 300000);
     return () => {
       stopped = true;
+      clearInterval(awake);
       clearTimeout(timer);
       stop();
       socket.current?.close();

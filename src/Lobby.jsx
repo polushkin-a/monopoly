@@ -11,7 +11,7 @@ import {
 import { art, Picture, Piece, price } from "./Cards.jsx";
 import { freePieces, maxPlayers } from "../shared/board.js";
 import { edition as look, editions } from "../shared/editions.js";
-import { local } from "./link.js";
+import { alone, local, server } from "./link.js";
 
 const people = (n) => n + (n > 1 && n < 5 ? " игрока" : " игроков");
 
@@ -140,7 +140,12 @@ function Saves({ saves, connected, restore, onError }) {
               >
                 <Download size={18} />
               </button>
-              <button disabled={!connected} onClick={() => restore(s)}>
+              <button
+                disabled={
+                  !connected && !(server && alone({ type: "restore", save: s }))
+                }
+                onClick={() => restore(s)}
+              >
                 Продолжить
               </button>
             </li>
@@ -210,7 +215,13 @@ export function Home({
             onChange={(e) => setProfile({ ...profile, name: e.target.value })}
           />
         </label>
-        {!connected && <p role="status">Подключение к серверу…</p>}
+        {!connected && (
+          <p role="status">
+            {server
+              ? "Сервер для игры с друзьями просыпается, это займёт около минуты. С ботами можно играть уже сейчас."
+              : "Подключение к серверу…"}
+          </p>
+        )}
       </section>
       {mine.map((t) => (
         <section className="invited" key={t.code}>
@@ -269,7 +280,7 @@ export function Home({
             />
           </div>
           {local && <EditionSelect value={edition} onChange={setEdition} />}
-          <button className="primary" disabled={!connected}>
+          <button className="primary" disabled={!connected && !server}>
             Начать сразу
           </button>
         </Ticket>
@@ -375,9 +386,13 @@ export function Home({
 function Invite({ state }) {
   const [copied, setCopied] = useState(false),
     field = useRef(null);
-  const origin =
-    state.address ?? (typeof location === "undefined" ? "" : location.origin);
-  const link = origin + "/?room=" + state.code;
+  // The site may live in a folder, as on GitHub Pages.
+  const page = state.address
+    ? state.address + "/"
+    : typeof location === "undefined"
+      ? ""
+      : location.origin + location.pathname;
+  const link = page + "?room=" + state.code;
   useEffect(() => {
     if (!copied) return;
     const t = setTimeout(() => setCopied(false), 2200);
@@ -585,7 +600,7 @@ export function Room({ state, connected, send, onLeave }) {
         )}
       </section>
       <aside className="roomSide">
-        {!local && <Invite state={state} />}
+        {!state.solo && <Invite state={state} />}
         <section className="setup">
           {mine ? (
             <>
@@ -593,7 +608,7 @@ export function Room({ state, connected, send, onLeave }) {
                 value={state.edition}
                 onChange={(edition) => send({ type: "edition", edition })}
               />
-              {!old && (
+              {!old && !state.solo && (
                 <label className="tick">
                   <input
                     type="checkbox"
