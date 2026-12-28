@@ -42,13 +42,15 @@ export function build(id, own) {
     id,
     cells,
     cards: cards.map((rule) => {
-      const card = all.cards[rule.key];
-      return {
+      const { more = [], ...card } = all.cards[rule.key];
+      const [first, ...rest] = [card, ...more].map((story) => ({
         ...rule,
         ...card,
-        title: fill(rule, card.title),
-        text: fill(rule, card.text),
-      };
+        ...story,
+        title: fill(rule, story.title),
+        text: fill(rule, story.text),
+      }));
+      return { ...first, more: rest };
     }),
     // Everything on the lawn the dice may hit.
     props: [
@@ -72,4 +74,11 @@ export const editions = Object.fromEntries(
 );
 export const edition = (id) =>
   Object.hasOwn(editions, id ?? "") ? editions[id] : editions.city;
+// A card may have several stories with the same effect. The number of the move picks one,
+// so the journal on the server and the card on the screen tell the same story.
+export function cardOf(look, id, seq) {
+  const card = look.cards[id],
+    stories = [card, ...card.more];
+  return stories[(seq + id) % stories.length];
+}
 export const cellsOf = (game) => edition(game?.edition).cells;

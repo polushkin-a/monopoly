@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { build, editions, files } from "./shared/editions.js";
+import { build, cardOf, editions, files } from "./shared/editions.js";
 import { maxPlayers, pieceCount } from "./shared/board.js";
 import { cards } from "./shared/cards.js";
 import { simulate } from "./physics.js";
@@ -17,7 +17,16 @@ const icons = new Set(
   ].map((m) => m[1]),
 );
 // Fields city.js has only in some places.
-const optional = ["note", "model", "art", "scene", "name", "about", "visit"];
+const optional = [
+  "note",
+  "model",
+  "art",
+  "scene",
+  "name",
+  "about",
+  "visit",
+  "more",
+];
 
 export function problems(id, own) {
   const list = [],
@@ -126,6 +135,11 @@ export function problems(id, own) {
     say(icons.has(c.icon), at + ".icon: в src/Stage.jsx нет " + c.icon);
     if (c.art) art(c, at);
     else say(c.to != null || c.jail, at + ".art: у карточки нет рисунка");
+    c.more.forEach((story, i) => {
+      text(story.title, at + ".more." + i + ".title");
+      text(story.text, at + ".more." + i + ".text");
+      if (story.art) art(story, at + ".more." + i);
+    });
   });
 
   model(e.center, "center");
@@ -197,6 +211,41 @@ test("An edition changes only what it names, and mistakes are found", () => {
   wrong({ look: { palette: "none" } }, /^look\.palette/);
   wrong({ cards: { doctor: { text: "Минус {cahs}" } } }, /подстановка/);
   wrong({ center: { obstacles: [["house", 1, 9, 0, 1, 1]] } }, /obstacles\.0/);
+});
+
+test("Stories of a card take turns, the journal and the screen tell the same one", () => {
+  const { world } = editions,
+    told = new Set();
+  for (let revision = 0; revision < 3; revision++) {
+    const before = createGame(["А", "Б"], "world", [false, false]);
+    Object.assign(before, { revision, decks: { chance: [], chest: [24] } });
+    before.players[0].pos = 14;
+    const after = structuredClone(before);
+    apply(after, 0, { type: "roll" }, Math.random, [1, 2]);
+    const { title, text } = cardOf(world, 24, after.move.seq);
+    assert.ok(after.log.includes("А: «" + title + "» " + text));
+    const seen = changes(before, after, 0).events.find((e) => e.large);
+    assert.deepEqual([seen.title, seen.body], [title, text]);
+    told.add(title);
+  }
+  assert.equal(told.size, 1 + world.cards[24].more.length);
+
+  // Every story is new, fits the card and names the sums of its rule.
+  const stories = new Map(
+    world.cards.flatMap((c) => [c, ...c.more].map((v) => [v.title, v])),
+  );
+  assert.equal(
+    stories.size,
+    [...new Map(world.cards.map((c) => [c.key, c])).values()].flatMap((c) => [
+      c,
+      ...c.more,
+    ]).length,
+  );
+  for (const { title, text, cash, each, house, hotel } of stories.values()) {
+    assert.ok(text.length <= 130, title + ": " + text.length);
+    for (const n of [cash, each, house, hotel])
+      if (n) assert.ok(text.includes(String(Math.abs(n))), title);
+  }
 });
 
 test("The jail has the name its edition gives it", () => {

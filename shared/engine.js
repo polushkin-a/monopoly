@@ -7,7 +7,7 @@ import {
   debtTradeError,
 } from "./board.js";
 import { cards, decks } from "./cards.js";
-import { cellsOf, edition as look } from "./editions.js";
+import { cardOf, cellsOf, edition as look } from "./editions.js";
 
 // The host may change the edition during a game: the rules stay, only the looks change.
 export function dress(s, id) {
@@ -175,7 +175,7 @@ function draw(s, type, random) {
   return deck.pop();
 }
 function play(s, p, stop, random) {
-  const c = look(s.edition).cards[stop.card];
+  const c = cardOf(look(s.edition), stop.card, s.move.seq);
   log(s, p.name + ": «" + c.title + "» " + c.text);
   if (c.cash > 0) credit(s, p, c.cash);
   if (c.cash < 0) charge(s, p, -c.cash);

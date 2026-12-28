@@ -1,9 +1,9 @@
-import { edition } from "../shared/editions.js";
+import { cardOf, edition } from "../shared/editions.js";
 
 const number = (n) => new Intl.NumberFormat("ru-RU").format(n);
 const fee = (n) => number(n) + " монет";
-function drawn(look, player, index, step) {
-  const { icon, title, text, house, to, jail, art } = look.cards[step.card];
+function drawn(look, player, index, step, seq) {
+  const { icon, title, text, house, to, jail, art } = cardOf(look, step.card, seq);
   return {
     kind: icon,
     title,
@@ -192,7 +192,7 @@ export function changes(prev, g, seat, now = 0, reduced = false) {
           0,
           k ? delay : start + (duration * (40 - from)) / (40 + to - from),
         );
-      if (leg.card != null) events.push({ ...drawn(look, player, to, leg), delay });
+      if (leg.card != null) events.push({ ...drawn(look, player, to, leg, g.move.seq), delay });
       else if (leg.arrest) {
         if (!k)
           events.push({
