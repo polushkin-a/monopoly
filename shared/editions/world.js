@@ -139,7 +139,7 @@ export default {
   },
 
   // more: другие истории на том же месте колоды, игра чередует их. Своё действие истории
-  // заменяет общее из shared/cards.js, её суммы близки к нему.
+  // заменяет общее из shared/cards.js, её суммы близки к нему. scene: рисунок целиком, с фоном.
   cards: {
     // Шанс (chance)
     start: {
@@ -183,6 +183,8 @@ export default {
       ],
     },
     nearUtility: {
+      art: "world/event-power",
+      scene: true,
       title: "Газ обиделся",
       text: "Политики поссорились, счёт пришёл вам. Идите к ближайшей службе. Если она чужая, бросьте кубики и заплатите 10× сумму",
       more: [
@@ -194,6 +196,8 @@ export default {
       ],
     },
     nearStation: {
+      art: "world/event-transport",
+      scene: true,
       title: "Небо закрыто",
       text: "Самолёт облетает три страны, поездом быстрее. Идите к ближайшему хабу. Если он чужой, заплатите двойную аренду",
       more: [
@@ -210,6 +214,7 @@ export default {
       ],
     },
     dividends: {
+      art: "world/bank",
       title: "Белорусские креветки",
       text: "Моря нет, а экспорт есть. За обход санкций получите {cash} монет",
       more: [
@@ -221,25 +226,32 @@ export default {
       ],
     },
     pass: {
+      art: "world/event-ticket",
+      scene: true,
       title: "Почётный консул",
       text: "Страну никто не признал, зато паспорт настоящий. Бесплатный выход из тюрьмы. Можно сохранить или продать",
       more: [
         {
           title: "Помилование не глядя",
+          art: "world/event-ticket-2",
           text: "Президент подписал всю стопку, вы лежали в середине. Бесплатный выход из тюрьмы. Можно сохранить или продать",
         },
         {
           title: "Обмен",
+          art: "world/event-ticket-3",
           text: "Вас обменяли на двух шпионов и одного блогера. Бесплатный выход из тюрьмы. Можно сохранить или продать",
         },
       ],
     },
     back: {
+      art: "world/event-back",
+      scene: true,
       title: "Разворот над Атлантикой",
       text: "Пока вы летели, Трамп написал пост. Вернитесь на {back} клетки назад",
       more: [
         {
           title: "Спутник заглушили",
+          art: "world/event-back-2",
           text: "По карте вы уже час плывёте по лётному полю. Вернитесь на {back} клетки назад",
           back: 4,
         },
@@ -260,11 +272,14 @@ export default {
       ],
     },
     repairAll: {
+      art: "world/event-repair-all",
+      scene: true,
       title: "Сделаем отель снова великим",
       text: "Золотой лифт, золотой кран, золотой счёт. Заплатите {house} монет за дом и {hotel} за отель",
       more: [
         {
           title: "Туристический налог",
+          art: "world/event-repair-all-2",
           text: "Город устал от туристов, но не от их денег. Заплатите {house} монет за дом и {hotel} за отель",
           house: 30,
           hotel: 90,
@@ -272,11 +287,14 @@ export default {
       ],
     },
     speeding: {
+      art: "world/event-speeding",
+      scene: true,
       title: "Лоукостер",
       text: "Билет стоил 9 монет, но рюкзак на сантиметр толще рамки. Доплатите {cash} монет",
       more: [
         {
           title: "Кофе с видом",
+          art: "world/event-speeding-2",
           text: "Эспрессо недорогой, а вот смотреть на собор платно. Заплатите {cash} монет",
           cash: -35,
         },
@@ -305,22 +323,28 @@ export default {
       ],
     },
     chairman: {
+      art: "world/event-chairman",
+      scene: true,
       title: "Саммит о мире",
       text: "Все пожали руки, сфотографировались и ничего не решили. Банкет за ваш счёт: каждому игроку по {each} монет",
       more: [
         {
           title: "Пошлина на соседей",
+          art: "world/event-chairman-2",
           text: "Тарифы ввели против них, а платите почему-то вы. Отдайте каждому игроку по {each} монет",
           each: -45,
         },
       ],
     },
     loan: {
+      art: "world/event-loan",
+      scene: true,
       title: "Сделка века",
       text: "Вы продали Трампу Гренландию. Она не ваша, но он не спросил. Получите {cash} монет",
       more: [
         {
           title: "Золотой паспорт",
+          art: "world/event-loan-2",
           text: "Вы продали гражданство острова, который видно только в отлив. Получите {cash} монет",
           cash: 160,
         },
@@ -329,121 +353,154 @@ export default {
 
     // Дипломатическая почта (chest)
     bankError: {
+      art: "world/event-bank-error",
+      scene: true,
       title: "Пошлины туда-сюда",
       text: "Утром ввели, днём отменили, вечером вернули с лишним. Получите {cash} монет",
       more: [
         {
           title: "Обменник у выхода",
+          art: "world/event-bank-error-2",
           text: "Кассир перепутал покупку с продажей и убежал на самолёт. Получите {cash} монет",
           cash: 180,
         },
       ],
     },
     doctor: {
+      art: "world/event-doctor",
+      scene: true,
       title: "Пластырь в Америке",
       text: "Страховка покрыла всё, кроме врача, пластыря и воздуха в кабинете. Заплатите {cash} монет",
       more: [
         {
           title: "Укус обезьяны",
+          art: "world/event-doctor-2",
           text: "Обезьяна здорова, а вот счёт из клиники кусается сильнее. Заплатите {cash} монет",
           cash: -70,
         },
       ],
     },
     stocks: {
+      art: "world/event-stocks",
+      scene: true,
       title: "Президентский мемкоин",
       text: "Вы продали его за минуту до обвала. Получите {cash} монет",
       more: [
         {
           title: "Пост в три часа ночи",
+          art: "world/event-stocks-2",
           text: "Президент написал слово с ошибкой, и рынок взлетел. Получите {cash} монет",
           cash: 60,
         },
       ],
     },
     award: {
+      art: "world/event-award",
+      scene: true,
       title: "Премия мира",
       text: "Вы остановили восемь войн, о трёх из них никто не слышал. Получите {cash} монет",
       more: [
         {
           title: "Пассажир года",
+          art: "world/event-award-2",
           text: "Вы единственный, кто прочитал правила провоза багажа. Получите {cash} монет",
           cash: 120,
         },
       ],
     },
     taxBack: {
+      art: "world/event-tax-back",
+      scene: true,
       title: "Tax Free",
       text: "Три часа в очереди, четыре печати, ни одной улыбки. Получите {cash} монет",
       more: [
         {
           title: "Рейс задержан",
+          art: "world/event-tax-back-2",
           text: "Самолёт опоздал на девять часов, авиакомпания всё возместит. Получите {cash} монету",
           cash: 1,
         },
       ],
     },
     birthday: {
+      art: "world/event-birthday",
+      scene: true,
       title: "Торт на досмотре",
       text: "С днём рождения! Крем признали жидкостью. Получите по {each} монет от каждого игрока",
       more: [
         {
           title: "Юбилей у гейта",
+          art: "world/event-birthday-2",
           text: "Торта нет, зато поёт весь задержанный рейс. Получите по {each} монет от каждого игрока",
           each: 5,
         },
       ],
     },
     insurance: {
+      art: "world/event-insurance",
+      scene: true,
       title: "Чемодан нашёлся",
       text: "Он объехал шесть стран без единой визы. За моральный ущерб получите {cash} монет",
       more: [
         {
           title: "Мелкий шрифт",
+          art: "world/event-insurance-2",
           text: "Ваш адвокат дочитал договор до конца, и страховая заплакала. Получите {cash} монет",
           cash: 110,
         },
       ],
     },
     hospital: {
+      art: "world/event-hospital",
+      scene: true,
       title: "Завтрак в аэропорту",
       text: "Круассан, вода и рассрочка на два года. Заплатите {cash} монет",
       more: [
         {
           title: "Роуминг включился сам",
+          art: "world/event-hospital-2",
           text: "Вы открыли карту и одно фото кота. Заплатите {cash} монет",
           cash: -95,
         },
       ],
     },
     school: {
+      art: "world/event-school",
+      scene: true,
       title: "Экзамен для переезда",
       text: "Нужно знать язык лучше того, кто его принимает. Заплатите за курсы {cash} монет",
       more: [
         {
           title: "Курс бюрократии",
+          art: "world/event-school-2",
           text: "Урок первый: как получить справку о том, что вам нужна справка. Заплатите за курсы {cash} монет",
           cash: -65,
         },
       ],
     },
     consulting: {
+      art: "world/event-consulting",
+      scene: true,
       title: "Визовый эксперт",
       text: "В анкете 48 страниц, вы поняли одну. Соседи уже платят за совет. Получите {cash} монет",
       more: [
         {
           title: "Гид поневоле",
+          art: "world/event-consulting-2",
           text: "Вы вслух прочитали табличку, и за вами пошла экскурсия. Получите {cash} монет",
           cash: 75,
         },
       ],
     },
     repairRoad: {
+      art: "world/event-repair-road",
+      scene: true,
       title: "Стена на границе",
       text: "Платить обещали соседи, но они отказались. С вас {house} монет за дом и {hotel} за отель",
       more: [
         {
           title: "Миграционная реформа",
+          art: "world/event-repair-road-2",
           text: "Рабочих выслали, и вдруг стало некому строить. С вас {house} монет за дом и {hotel} за отель",
           house: 55,
           hotel: 140,
@@ -451,22 +508,28 @@ export default {
       ],
     },
     contest: {
+      art: "world/event-contest",
+      scene: true,
       title: "Фото на паспорт",
       text: "Второе место в конкурсе самых несчастных лиц. Получите {cash} монет",
       more: [
         {
           title: "Одна звезда",
+          art: "world/event-contest-2",
           text: "Вы написали, что море солёное, и отзыв признали лучшим. Получите {cash} монет",
           cash: 7,
         },
       ],
     },
     heritage: {
+      art: "world/event-heritage",
+      scene: true,
       title: "Замороженный счёт",
       text: "Дядино наследство пять лет ждало одну печать. Счёт оттаял. Получите {cash} монет",
       more: [
         {
           title: "Дядя из офшора",
+          art: "world/event-heritage-2",
           text: "Всю жизнь он занимал у вас на обед, а остров записан на него. Получите {cash} монет",
           cash: 85,
         },

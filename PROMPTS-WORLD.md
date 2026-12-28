@@ -298,37 +298,37 @@ Stylized flat vector illustration of one board game character, modern board game
 Stylized flat vector illustration of one board game character, modern board game box art. Old thick travel suitcase with a rounded handle and two metal corners, sleepy eyes on the front, calm and patient. Small calm eyes, quiet personality, slightly tilted lively pose, bold tapered shape, simple solid body without thin parts. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the body. Rich clean colors: dominant violet, with warm brown, deep teal blue, dark green, cream. Three-quarter front view, single object, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people, ground, human, hands, second character, happy grin, buildings
 ```
 
-### Компас, `world-piece-2`
+### Компас, `world-piece-2`, готово
 
 ```text
 Stylized flat vector illustration of one board game character, modern board game box art. Thick round pocket compass standing on its edge with a ring on top, eyes on the dial above one red and white needle, serious and a little stubborn. Small calm eyes, quiet personality, slightly tilted lively pose, bold tapered shape, simple solid body without thin parts. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the body. Rich clean colors: dominant ochre yellow, with warm red, deep teal blue, dark green, cream. Three-quarter front view, single object, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people, ground, human, hands, second character, happy grin, buildings
 ```
 
-### Глобус, `world-piece-3`
+### Глобус, `world-piece-3`, готово
 
 ```text
 Stylized flat vector illustration of one board game character, modern board game box art. Round globe on a short wide stand, big simple green continents, one sceptical raised eyebrow, thoughtful. Small calm eyes, quiet personality, slightly tilted lively pose, bold tapered shape, simple solid body without thin parts. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the body. Rich clean colors: dominant leaf green, with sky blue, warm brown, deep teal blue, dark green, cream. Three-quarter front view, single object, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people, ground, human, hands, second character, happy grin, buildings
 ```
 
-### Паспорт, `world-piece-4`
+### Паспорт, `world-piece-4`, готово
 
 ```text
 Stylized flat vector illustration of one board game character, modern board game box art. Thick closed passport booklet standing upright with a plain golden circle on the cover, reserved eyes above it, strict but kind. Small calm eyes, quiet personality, slightly tilted lively pose, bold tapered shape, simple solid body without thin parts. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the body. Rich clean colors: dominant warm red, with ochre yellow, deep teal blue, dark green, cream. Three-quarter front view, single object, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people, ground, human, hands, second character, happy grin, buildings
 ```
 
-### Поезд, `world-piece-5`
+### Поезд, `world-piece-5`, готово
 
 ```text
 Stylized flat vector illustration of one board game character, modern board game box art. Short chubby steam locomotive with thick wheels and a wide smokestack, heavy eyelids, slow and reliable. Small calm eyes, quiet personality, slightly tilted lively pose, bold tapered shape, simple solid body without thin parts. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the body. Rich clean colors: dominant slate grey, with warm red, deep teal blue, dark green, cream. Three-quarter front view, single object, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people, ground, human, hands, second character, happy grin, buildings
 ```
 
-### Яхта, `world-piece-6`
+### Яхта, `world-piece-6`, готово
 
 ```text
 Stylized flat vector illustration of one board game character, modern board game box art. Short chubby sailing yacht with one thick puffed sail, eyes on the hull, shy and quiet. Small calm eyes, quiet personality, slightly tilted lively pose, bold tapered shape, simple solid body without thin parts. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the body. Rich clean colors: dominant turquoise, with white, deep teal blue, dark green, cream. Three-quarter front view, single object, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people, ground, human, hands, second character, happy grin, buildings
 ```
 
-### Камера, `world-piece-7`
+### Камера, `world-piece-7`, готово
 
 ```text
 Stylized flat vector illustration of one board game character, modern board game box art. Thick vintage photo camera with one big lens as a single eye and a small flash, curious and careful. Small calm eyes, quiet personality, slightly tilted lively pose, bold tapered shape, simple solid body without thin parts. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the body. Rich clean colors: dominant raspberry pink, with dark grey, deep teal blue, dark green, cream. Three-quarter front view, single object, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people, ground, human, hands, second character, happy grin, buildings
@@ -336,49 +336,49 @@ Stylized flat vector illustration of one board game character, modern board game
 
 ## Карточки «Шанс», 8
 
-### Газ обиделся, `world-event-power`
+### Газ обиделся, `world-event-power`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Cast iron radiator wrapped in a knitted scarf, a gas pipe with a big round valve wheel beside it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant ochre yellow, with warm red, light grey, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Небо закрыто, `world-event-transport`
+### Небо закрыто, `world-event-transport`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Front of a blue train on a short piece of track, a tiny white airplane above it flying in a big loop. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant royal blue, with warm red, ochre yellow, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Почётный консул, `world-event-ticket`
+### Почётный консул, `world-event-ticket`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Dark green passport with a plain golden circle on the cover, behind it a tiny round island with one palm and a plain flag. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant leaf green, with ochre yellow, warm red, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Разворот над Атлантикой, `world-event-back`
+### Разворот над Атлантикой, `world-event-back`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. White passenger airplane turning around above blue ocean waves, one thick arrow bent backwards. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant ocean blue, with white, warm red, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Сделаем отель снова великим, `world-event-repair-all`
+### Сделаем отель снова великим, `world-event-repair-all`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Small three-storey hotel painted completely gold, with a huge golden chandelier over the door and wooden scaffolding at the side. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant gold yellow, with warm brown, warm red, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Лоукостер, `world-event-speeding`
+### Лоукостер, `world-event-speeding`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Overstuffed small backpack squeezed into a narrow metal baggage sizer frame, one striped sock sticking out. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant sky blue, with light grey, warm red, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Саммит о мире, `world-event-chairman`
+### Саммит о мире, `world-event-chairman`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Banquet table with a white cloth, three small plain flags, two microphones, a white dove asleep on top of a big cake. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant white, with ochre yellow, raspberry pink, royal blue, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Сделка века, `world-event-loan`
+### Сделка века, `world-event-loan`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Snowy white island with two tiny wooden houses, tied with a big gift ribbon, a blank price tag hanging on it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant white, with ice blue, warm red, ochre yellow, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
@@ -386,79 +386,79 @@ Stylized flat vector illustration, modern board game box art. Snowy white island
 
 ## Карточки «Дипломатическая почта», 13
 
-### Пошлины туда-сюда, `world-event-bank-error`
+### Пошлины туда-сюда, `world-event-bank-error`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Cargo container with two thick arrows on top, one pointing up and one pointing down, plain gold coins pouring out of its open door. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant leaf green, with ochre yellow, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Пластырь в Америке, `world-event-doctor`
+### Пластырь в Америке, `world-event-doctor`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. One small sticking plaster lying on a velvet cushion under a glass dome like a jewel, a stack of plain gold coins beside it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant deep royal blue, with ochre yellow, light beige, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Президентский мемкоин, `world-event-stocks`
+### Президентский мемкоин, `world-event-stocks`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Plain gold coin with a big swooping blond quiff hairstyle sitting on a small rocket, a thick red arrow falling down behind it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant ochre yellow, with leaf green, warm red, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Премия мира, `world-event-award`
+### Премия мира, `world-event-award`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Golden medal with a white dove on a blue ribbon, behind it a shelf bending under eight small golden cups. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant ochre yellow, with royal blue, white, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Tax Free, `world-event-tax-back`
+### Tax Free, `world-event-tax-back`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Shopping bag with a blank front, an endlessly long blank receipt folded around it, two wooden rubber stamps beside it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant royal blue, with ochre yellow, white, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Торт на досмотре, `world-event-birthday`
+### Торт на досмотре, `world-event-birthday`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Two-tier birthday cake with three candles riding on a conveyor belt out of an airport x-ray scanner. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant raspberry pink, with sky blue, ochre yellow, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Чемодан нашёлся, `world-event-insurance`
+### Чемодан нашёлся, `world-event-insurance`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Battered brown suitcase covered with blank colorful stickers, wearing a straw hat and sunglasses, standing on a baggage carousel. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant royal blue, with warm brown, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Завтрак в аэропорту, `world-event-hospital`
+### Завтрак в аэропорту, `world-event-hospital`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. One croissant and a small water bottle on a silver tray, chained with a big padlock, a tall stack of plain gold coins beside it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant ochre yellow, with light grey, sky blue, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Экзамен для переезда, `world-event-school`
+### Экзамен для переезда, `world-event-school`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Leaning tower of six thick dictionaries with a graduation cap on top, two blank speech bubbles beside it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant warm red, with sky blue, ochre yellow, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Визовый эксперт, `world-event-consulting`
+### Визовый эксперт, `world-event-consulting`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Huge leaning pile of blank paper forms with round eyeglasses and a magnifying glass on top. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant warm brown, with ochre yellow, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Стена на границе, `world-event-repair-road`
+### Стена на границе, `world-event-repair-road`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Unfinished brick wall standing alone in a meadow, a ladder higher than the wall leaning on it, one empty open wallet in front. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant terracotta, with leaf green, warm brown, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Фото на паспорт, `world-event-contest`
+### Фото на паспорт, `world-event-contest`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Framed passport photo of a very sad lemon, a blank silver medal on a pink ribbon hanging on the frame. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant lemon yellow, with raspberry pink, light grey, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Замороженный счёт, `world-event-heritage`
+### Замороженный счёт, `world-event-heritage`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Old bank safe frozen inside a big melting block of ice, plain gold coins and a red wax seal in front. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant ice blue, with dark grey, ochre yellow, warm red, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
@@ -466,121 +466,121 @@ Stylized flat vector illustration, modern board game box art. Old bank safe froz
 
 ## Новые истории для карточек, 20
 
-### Помилование не глядя, `world-event-ticket-2`
+### Помилование не глядя, `world-event-ticket-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Tall leaning stack of papers with a golden ribbon seal on top, a huge black marker pen lying beside it, an open pair of handcuffs in front. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant ochre yellow, with warm red, dark grey, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Обмен, `world-event-ticket-3`
+### Обмен, `world-event-ticket-3`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Small bridge with a striped barrier in the middle, a brown suitcase on one side, a trench coat with a hat and a phone on a tripod on the other side. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant deep teal blue, with warm brown, warm red, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Спутник заглушили, `world-event-back-2`
+### Спутник заглушили, `world-event-back-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Yellow taxi standing on a folded paper map, a little satellite with bent antennas above it, a big curved arrow turning back around the taxi. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant taxi yellow, with royal blue, warm red, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Туристический налог, `world-event-repair-all-2`
+### Туристический налог, `world-event-repair-all-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Cobbled square with a crooked house wearing a sun hat, a big coin turnstile in front of its door, a pile of suitcases beside it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant warm red, with ochre yellow, cream, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Кофе с видом, `world-event-speeding-2`
+### Кофе с видом, `world-event-speeding-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Tiny espresso cup on a very tall round cafe table, a small cathedral behind it, a long blank bill hanging from the table to the ground. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant warm brown, with warm red, cream, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Пошлина на соседей, `world-event-chairman-2`
+### Пошлина на соседей, `world-event-chairman-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Wooden shipping crate with a big red stamp mark on it, a red cap on top, three open empty hands of statues reaching to it from the sides. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant warm red, with warm brown, royal blue, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Золотой паспорт, `world-event-loan-2`
+### Золотой паспорт, `world-event-loan-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Golden passport standing upright on a tiny sandbank with one palm, waves around it, a price tag without text on a string. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant golden yellow, with sky blue, leaf green, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Обменник у выхода, `world-event-bank-error-2`
+### Обменник у выхода, `world-event-bank-error-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Small currency exchange booth with an open empty window, banknotes flying out of it, a dropped cap on the ground. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant leaf green, with ochre yellow, warm red, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Укус обезьяны, `world-event-doctor-2`
+### Укус обезьяны, `world-event-doctor-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Cheerful monkey sitting on a doctor's bag, holding a long blank bill, a bandaged banana beside it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant warm brown, with lemon yellow, warm red, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Пост в три часа ночи, `world-event-stocks-2`
+### Пост в три часа ночи, `world-event-stocks-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Smartphone standing upright like a launch tower, a zigzag red chart line taking off from it like a rocket, a night lamp beside it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant deep royal blue, with warm red, ochre yellow, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Пассажир года, `world-event-award-2`
+### Пассажир года, `world-event-award-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Golden cup in the shape of a suitcase with a handle, a thick rule book with a magnifying glass beside it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant golden yellow, with warm red, royal blue, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Рейс задержан, `world-event-tax-back-2`
+### Рейс задержан, `world-event-tax-back-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Airplane covered with cobwebs standing at the gate, a big alarm clock and a snail with a small coin bag in front. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant sky blue, with ochre yellow, warm brown, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Юбилей у гейта, `world-event-birthday-2`
+### Юбилей у гейта, `world-event-birthday-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Row of airport waiting seats, a sandwich with one burning candle on the middle seat, party hats on three suitcases around it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant raspberry pink, with ochre yellow, royal blue, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Мелкий шрифт, `world-event-insurance-2`
+### Мелкий шрифт, `world-event-insurance-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Very long paper contract rolled across the ground, a huge magnifying glass standing on it, an umbrella with a small puddle under it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant royal blue, with warm red, cream, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Роуминг включился сам, `world-event-hospital-2`
+### Роуминг включился сам, `world-event-hospital-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Smartphone with a cat face on the screen, big gold coins with little wings flying out of it, a tiny satellite dish beside it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant raspberry pink, with golden yellow, light grey, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Курс бюрократии, `world-event-school-2`
+### Курс бюрократии, `world-event-school-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Old school desk with a mountain of blank forms on it, a big round rubber stamp, a tangled red ribbon around everything. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant warm brown, with warm red, cream, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Гид поневоле, `world-event-consulting-2`
+### Гид поневоле, `world-event-consulting-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Raised closed umbrella with a little flag on its tip, a row of six ducklings with cameras following it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant leaf green, with lemon yellow, warm red, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Миграционная реформа, `world-event-repair-road-2`
+### Миграционная реформа, `world-event-repair-road-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Half built crooked house with empty scaffolding, a lonely yellow helmet, a trowel in a dry bucket, a tie hanging on the ladder. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant warm orange, with ochre yellow, light grey, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Одна звезда, `world-event-contest-2`
+### Одна звезда, `world-event-contest-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. One big plain golden star with a sad cocktail umbrella on it, a glass of sea water with a tiny fish, a salt shaker beside it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant sky blue, with golden yellow, raspberry pink, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Дядя из офшора, `world-event-heritage-2`
+### Дядя из офшора, `world-event-heritage-2`, готово
 
 ```text
 Stylized flat vector illustration, modern board game box art. Tiny tropical island with one palm, a huge pile of gold coins under it, an old patched jacket on a hanger on the palm. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant leaf green, with golden yellow, warm brown, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people

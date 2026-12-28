@@ -5,7 +5,7 @@ const fee = (n) => number(n) + " монет";
 // How long the card of somebody else lies on the table. The own one waits for a button.
 export const reading = 5500;
 function drawn(look, player, index, step, seq) {
-  const { icon, title, text, house, to, jail, art } = cardOf(look, step.card, seq);
+  const { icon, title, text, house, to, jail, art, scene } = cardOf(look, step.card, seq);
   return {
     kind: icon,
     title,
@@ -22,6 +22,7 @@ function drawn(look, player, index, step, seq) {
     // The card shows where it sends.
     shows: jail ? 30 : to,
     art,
+    scene,
     large: true,
     drawn: true,
   };

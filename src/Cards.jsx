@@ -156,8 +156,8 @@ export function Player({ g, p, active, me, onClick, disabled, delay, note }) {
 export const art = (b) => ({ "--stripe": b.color });
 // A drawing by its name in the edition.
 export const artFile = ({ art }) => file("art/" + art + ".webp");
-// A drawing under the sky, on a hill of its district's colour.
-export function Picture({ b, file }) {
+// A drawing under the sky, on a hill of its district's colour, or a whole scene.
+export function Picture({ b, file, scene }) {
   return (
     <span className="picture">
       <svg
@@ -179,7 +179,7 @@ export function Picture({ b, file }) {
       </svg>
       <img
         alt=""
-        className={!file && b.scene ? "scene" : undefined}
+        className={(file ? scene : b.scene) ? "scene" : undefined}
         src={artFile(file ? { art: file } : b)}
       />
     </span>
@@ -454,7 +454,7 @@ export function LotCard({ g, b, room, seat, visitor, event, close, onStamp }) {
           </span>
         )}
       </Band>
-      <Picture b={cells[event?.shows] ?? b} file={event?.art} />
+      <Picture b={cells[event?.shows] ?? b} file={event?.art} scene={event?.scene} />
       {owner && event?.kind !== "lot" && (
         <OwnerStamp name={owner.name} style={stampStyle(room, b.i, owner.id)}
           fresh={purchased} onStamp={onStamp} />
