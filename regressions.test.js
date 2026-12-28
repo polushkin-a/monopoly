@@ -113,6 +113,28 @@ test("Liquidation and actual settlement generate separate notifications", () => 
   assert.deepEqual(kinds(ready, s), ["settle"]);
 });
 
+test("A finished trade tells who got what, a refused one does not", () => {
+  const s = createGame(["A", "B", "C"]);
+  s.phase = "end";
+  s.assets[1].owner = 0;
+  s.assets[3].owner = 1;
+  // This one dies with the same lot and must not be taken for the accepted offer.
+  apply(s, 2, { type: "offer", to: 0, take: [1], cash: 10 });
+  apply(s, 0, { type: "offer", to: 1, give: [1], take: [3], cash: 40 });
+  const id = s.offers.at(-1).id,
+    prev = structuredClone(s),
+    refused = structuredClone(s);
+  apply(s, 1, { type: "accept", id });
+  const last = (g) => changes(prev, g, 0).events.find((e) => /exchange|closed/.test(e.kind));
+  assert.deepEqual(last(s).swap, [
+    { player: 0, lots: [3], cash: 0, passes: 0 },
+    { player: 1, lots: [1], cash: 40, passes: 0 },
+  ]);
+  apply(refused, 1, { type: "reject", id });
+  assert.equal(last(refused).kind, "closed");
+  assert.equal(last(refused).swap, undefined);
+});
+
 test("Bail paid on the third attempt may immediately create a separate rent debt", () => {
   const s = createGame();
   Object.assign(s.players[0], { pos: 10, jail: true, jailTurns: 2, cash: 20 });

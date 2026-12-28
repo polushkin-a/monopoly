@@ -31,7 +31,7 @@ import {
   Zap,
 } from "lucide-react";
 import { cellsOf } from "../shared/editions.js";
-import { LotCard, MiniCard, Piece, price, art, Picture } from "./Cards.jsx";
+import { Coin, LotCard, MiniCard, Piece, price, art, Picture } from "./Cards.jsx";
 
 // kind → icon, tone, motion, sound. Every event in events.js has a line here.
 export const effects = {
@@ -342,6 +342,39 @@ export function Sold({ title, body }) {
       <Gavel strike={1} sold />
       <b className="stampText">Продано!</b>
       <span>{body ?? title}</span>
+    </div>
+  );
+}
+// Each side with what it has just received, the cards cross over from the other one.
+export function Swapped({ g, swap }) {
+  return (
+    <div className="soldStage swapped" role="status">
+      <b className="stampText">По рукам!</b>
+      <div className="exchange">
+        {swap.map(({ player, lots, cash, passes }) => {
+          const p = g.players[player];
+          return (
+            <section className="sideAssets" key={player}>
+              <div className="sideHead">
+                <Piece id={p.piece} of={g.edition} />
+                <div>
+                  <b>{p.name}</b>
+                  <small>Получает</small>
+                </div>
+              </div>
+              <div className="gains">
+                {lots.slice(0, 2).map((i) => (
+                  <MiniCard key={i} g={g} i={i} />
+                ))}
+                {lots.length > 2 && <span>И ещё участков: {lots.length - 2}</span>}
+                {cash > 0 && <Coin n={cash} />}
+                {passes > 0 && <span>Карты выхода: {passes}</span>}
+                {!lots.length && !cash && !passes && <span>Ничего</span>}
+              </div>
+            </section>
+          );
+        })}
+      </div>
     </div>
   );
 }

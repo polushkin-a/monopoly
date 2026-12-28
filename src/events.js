@@ -338,12 +338,18 @@ export function changes(prev, g, seat, now = 0, reduced = false) {
     g.log[0]?.endsWith(" завершена") &&
     g.log[0] !== prev.log[0]
   ) {
-    add(
-      "exchange",
-      "Обмен завершён",
-      g.log[0].slice(13, -10),
-      missing[0]?.from ?? who,
+    const names = g.log[0].slice(13, -10);
+    // Offers that became impossible leave together with the accepted one.
+    const o = missing.find(
+      (o) => g.players[o.from].name + " и " + g.players[o.to].name === names,
     );
+    add("exchange", "Обмен завершён", names, o?.from ?? who);
+    // Everybody is shown who got what.
+    if (o)
+      events.at(-1).swap = [
+        { player: o.from, lots: o.take, cash: o.request, passes: o.takePasses },
+        { player: o.to, lots: o.give, cash: o.cash, passes: o.givePasses },
+      ];
   } else if (missing.length && !failed)
     add("closed", "Предложение закрыто", "Сделка не состоялась", seat);
   if (g.phase === "finished" && g.winner != null)

@@ -40,6 +40,7 @@ import {
   Burst,
   Flight,
   Sold,
+  Swapped,
   Victory,
   effects,
 } from "./Stage.jsx";
@@ -281,12 +282,18 @@ export function App({ initial = null, initialModal = "" }) {
               3400,
             );
         };
-        if (e.kind === "won") {
+        if (e.kind === "won" || e.swap) {
           patch({ sold: card });
-          later(() => {
-            patch((v) => (v.sold?.id === card.id ? { sold: null } : {}));
-            lay();
-          }, 3000);
+          // The window with the offer would cover the handshake.
+          if (e.swap?.some((s) => s.player === m.seat))
+            setModal((v) => (v === "offers" ? "" : v));
+          later(
+            () => {
+              patch((v) => (v.sold?.id === card.id ? { sold: null } : {}));
+              if (!e.swap) lay();
+            },
+            e.swap ? 3800 : 3000,
+          );
         } else if (e.large || e.deal) lay();
         else if (!(e.kind === "auction" && next.auction))
           patch((v) => ({ queue: [...v.queue.slice(-4), card] }));
@@ -508,6 +515,11 @@ export function App({ initial = null, initialModal = "" }) {
             )
           )
             setModal("offers");
+          // The last offer is answered or withdrawn: nothing is left to read there.
+          const mine = (s) =>
+            s?.game?.offers.some((o) => [o.from, o.to].includes(m.seat));
+          if (mine(before) && !mine(m))
+            setModal((v) => (v === "offers" ? "" : v));
           if (m.game?.lastRoll !== before?.game?.lastRoll) setSelected(null);
           previous.current = m;
           setState(m);
@@ -1114,7 +1126,12 @@ export function App({ initial = null, initialModal = "" }) {
               <Burst key={burst.id} {...burst} />
             )}
             {auction && !show.sold && <Auction g={g} seat={seat} act={act} />}
-            {show.sold && <Sold key={show.sold.id} {...show.sold} />}
+            {show.sold &&
+              (show.sold.swap ? (
+                <Swapped key={show.sold.id} g={g} swap={show.sold.swap} />
+              ) : (
+                <Sold key={show.sold.id} {...show.sold} />
+              ))}
             {finished && !toured && (
               <Victory
                 g={g}
