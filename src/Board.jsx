@@ -178,38 +178,29 @@ function tileMap(b) {
     q.rect(x, y, pw, ph);
     q.clip();
     const img = pictures[b.art];
-    if (img && b.scene) {
-      // A whole scene covers the window, a little of it goes under the wave.
-      // In a tall window it keeps its width, its top line of sky fills the rest.
-      const room = ph - foot + (foot && 16),
-        wide = pw / img.width,
-        k = room > pw * 1.3 ? wide : Math.max(wide, room / img.height),
-        gap = room - img.height * k;
-      if (gap > 0) q.drawImage(img, 0, 0, img.width, 1, x, y, pw, gap + 1);
-      q.drawImage(
-        img,
-        x + (pw - img.width * k) / 2,
-        y + (gap > 0 ? gap : gap * 0.15),
-        img.width * k,
-        img.height * k,
-      );
-      return q.restore();
+    // A whole scene brings its own sky: it is a framed print on the paper.
+    if (!b.scene) {
+      const sky = q.createLinearGradient(0, y, 0, y + ph);
+      sky.addColorStop(0, "#9fd8f6");
+      sky.addColorStop(1, "#eefaff");
+      q.fillStyle = sky;
+      q.fillRect(x, y, pw, ph);
+      wave(x, y + (ph - foot) * 0.74, pw, y + ph, mix(tint, "#ffffff", 0.35));
     }
-    const sky = q.createLinearGradient(0, y, 0, y + ph);
-    sky.addColorStop(0, "#9fd8f6");
-    sky.addColorStop(1, "#eefaff");
-    q.fillStyle = sky;
-    q.fillRect(x, y, pw, ph);
-    wave(x, y + (ph - foot) * 0.74, pw, y + ph, mix(tint, "#ffffff", 0.35));
     if (img) {
-      const k = 0.84 * Math.min(pw / img.width, (ph - foot) / img.height);
-      q.drawImage(
-        img,
-        x + (pw - img.width * k) / 2,
-        y + (ph - foot - img.height * k) / 2,
-        img.width * k,
-        img.height * k,
-      );
+      const k = 0.84 * Math.min(pw / img.width, (ph - foot) / img.height),
+        spot = [
+          x + (pw - img.width * k) / 2,
+          y + (ph - foot - img.height * k) / 2,
+          img.width * k,
+          img.height * k,
+        ];
+      q.drawImage(img, ...spot);
+      if (b.scene) {
+        q.strokeStyle = deepTint;
+        q.lineWidth = 4;
+        q.strokeRect(...spot);
+      }
     }
     q.restore();
   }
