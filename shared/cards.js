@@ -5,7 +5,7 @@
 // back: cells to step back; house, hotel: repair rates; jail; pass: leave jail free.
 export const effects = ["cash", "each", "to", "near", "back", "house", "hotel"];
 export const cards = [
-  { key: "award", cash: 100 }, // 0
+  { key: "award", cash: 50 }, // 0
   { key: "repairRoad", house: 40, hotel: 115 }, // 1
   { key: "start", to: 0 }, // 2
   { key: "speeding", cash: -15 }, // 3
@@ -24,19 +24,19 @@ export const cards = [
   { key: "repairAll", house: 25, hotel: 100 }, // 16
   { key: "townHall", to: 39 }, // 17
   { key: "chairman", each: -50 }, // 18
-  { key: "loan", cash: 150 }, // 19
+  { key: "loan", cash: 100 }, // 19
   { key: "start", to: 0 }, // 20
-  { key: "bankError", cash: 200 }, // 21
+  { key: "bankError", cash: 100 }, // 21
   { key: "doctor", cash: -50 }, // 22
   { key: "pass", pass: true }, // 23
   { key: "jail", jail: true }, // 24
   { key: "birthday", each: 10 }, // 25
-  { key: "insurance", cash: 100 }, // 26
+  { key: "insurance", cash: 50 }, // 26
   { key: "hospital", cash: -100 }, // 27
   { key: "school", cash: -50 }, // 28
   { key: "consulting", cash: 25 }, // 29
   { key: "contest", cash: 10 }, // 30
-  { key: "heritage", cash: 100 }, // 31
+  { key: "heritage", cash: 50 }, // 31
 ];
 export const decks = {
   chance: [2, 8, 9, 10, 11, 12, 13, 14, 15, 5, 16, 3, 7, 17, 18, 19],
