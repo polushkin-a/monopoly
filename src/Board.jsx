@@ -892,14 +892,18 @@ export default function Board({
               <img alt="" src={artFile(b)} />
               {owner && <img className="flatOwner" alt={owner.name} src={artFile(edition(game.edition).pieces[owner.piece ?? owner.id])} style={{ borderColor: owner.color }} />}
               {b.name}
-              {game.players
-                .filter((p) => p.pos === b.i && !p.bankrupt)
-                .map((p) => (
-                  <b key={p.id} style={{ color: p.color }}>
-                    {" "}
-                    ●
-                  </b>
-                ))}
+              <span className="flatPawns">
+                {game.players
+                  .filter((p) => p.pos === b.i && !p.bankrupt)
+                  .map((p) => (
+                    <img
+                      key={p.id}
+                      alt={p.name}
+                      src={artFile(edition(game.edition).pieces[p.piece ?? p.id])}
+                      style={{ borderColor: p.color }}
+                    />
+                  ))}
+              </span>
             </button>
           );
         })}
@@ -912,6 +916,10 @@ export default function Board({
                 ? game.dice.join(" + ")
                 : "City Estates"}
           </span>
+          <small>
+            Браузер не показывает 3D. Включите в его настройках аппаратное
+            ускорение и обновите страницу.
+          </small>
         </div>
       </div>
     );

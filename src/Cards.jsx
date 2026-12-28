@@ -71,9 +71,14 @@ export function Piece({ id, of }) {
   const [url, setUrl] = useState(null);
   useEffect(() => {
     let alive = true;
-    import("./snapshot.js").then((m) => {
-      if (alive) setUrl(m.snapshot(of, id));
-    });
+    // Without WebGL there is nothing to photograph, the drawing takes its place.
+    import("./snapshot.js")
+      .then((m) => m.snapshot(of, id))
+      .catch(() => null)
+      .then((url) => {
+        const piece = edition(of).pieces[id];
+        if (alive) setUrl(url ?? (piece && artFile(piece)));
+      });
     return () => {
       alive = false;
     };

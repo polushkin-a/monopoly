@@ -309,6 +309,10 @@ header,
   height: 100%;
   object-fit: contain;
 }
+/* Some drawings have a white background. */
+.piece img:not([src^="data:"]) {
+  border-radius: 22%;
+}
 .piece > i {
   width: 60%;
   aspect-ratio: 1;
@@ -2310,12 +2314,15 @@ header,
 .flat > button {
   position: relative;
   color: var(--paper-ink);
+  background: var(--paper);
+  line-height: 1;
   display: block;
   min-height: 0;
   min-width: 0;
   padding: 1px;
   overflow: hidden;
-  font-size: clamp(7px, 1.1vmin, 13px);
+  font-size: clamp(6px, 0.96vmin, 12px);
+  letter-spacing: -0.03em;
   border: 1px solid var(--rim);
   border-top: 6px solid;
   border-radius: 3px;
@@ -2335,17 +2342,44 @@ header,
   border: 2px solid;
   border-radius: 50%;
 }
+.flatPawns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  place-content: center;
+}
+.flat > button .flatPawns img {
+  width: 62%;
+  height: auto;
+  aspect-ratio: 1;
+  background: #fffdf4;
+  border: 3px solid;
+  border-radius: 50%;
+}
+.flat > button .flatPawns img:not(:only-child) {
+  width: 46%;
+}
+.flat > button .flatPawns:has(:nth-child(3)) img {
+  width: 32%;
+  border-width: 2px;
+}
 .boardarea:has(.flat) .cam {
   display: none;
 }
 .flatCenter {
-  grid-area: 3 / 3 / 11 / 10;
+  grid-area: 2 / 2 / 11 / 11;
   display: grid;
-  place-content: end center;
+  place-content: center;
   place-items: center;
   grid-template-columns: 90%;
   font-size: 28px;
   font-weight: 900;
+}
+.flatCenter small {
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
 }
 .flatDice {
   position: relative;
