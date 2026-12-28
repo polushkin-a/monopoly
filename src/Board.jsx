@@ -790,7 +790,12 @@ export default function Board({
               ? Math.sin(Math.PI * Math.min(1, away / 1.5))
               : 0;
         const lift = air * (path.jump ? 3 : 0.5) + over;
-        m.position.set(x + sx, 0.33 + lift + table.lift(path.to) * f, z + sz);
+        // Cardboard neighbours lean alike: a hair of height keeps them out of one plane.
+        m.position.set(
+          x + sx,
+          0.33 + i * 0.012 + lift + table.lift(path.to) * f,
+          z + sz,
+        );
         // Stretch in the air, squash on landing, breathe while it is this player's turn.
         const idle =
             f === 1 && i === s.turn && !reduced ? 0.03 * Math.sin(t / 260) : 0,

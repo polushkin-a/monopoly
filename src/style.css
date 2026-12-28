@@ -1606,11 +1606,16 @@ header,
   transform: translateY(-6px);
 }
 .hero .figurines {
-  align-items: flex-end;
+  display: grid;
+  grid-template-columns: repeat(8, auto);
   padding-top: 16px;
 }
+.hero .piece {
+  width: 104px;
+  height: 100px;
+}
 .hero .figurines button[aria-pressed="true"] {
-  transform: scale(1.22);
+  transform: scale(1.15);
   transform-origin: 50% 90%;
   z-index: 1;
 }
@@ -1858,8 +1863,9 @@ header,
 .myPiece .figurines {
   position: relative;
   isolation: isolate;
-  flex-wrap: wrap;
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: repeat(8, auto);
+  justify-content: start;
 }
 .myPiece .piece {
   width: 84px;
@@ -1926,13 +1932,12 @@ header,
     inset: 96px 4px 26px;
   }
   .hero .figurines {
-    display: grid;
     grid-template-columns: repeat(4, auto);
     gap: 4px 2px;
   }
-  .figurines .piece {
-    width: 80px;
-    height: 90px;
+  .hero .piece {
+    width: 72px;
+    height: 70px;
   }
   .hero .figurines button[aria-pressed="true"] {
     transform: scale(1.1);

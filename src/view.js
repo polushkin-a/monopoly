@@ -37,7 +37,9 @@ export function standing(cell, k, n, wide, jailed) {
     ];
   }
   // On a corner the figurines stand in front of the building.
-  return [x * 0.56, z * 0.54 + (cell % 10 === 0 ? 0.42 : 0), n > 1 ? 0.9 : 1.2];
+  const corner = cell % 10 === 0,
+    step = corner ? 0.66 : 0.56;
+  return [x * step, z * step + (corner ? 0.42 : 0), n > 1 ? 0.9 : 1.2];
 }
 
 // Fit the projected top and underside, including the near corners at oblique angles.

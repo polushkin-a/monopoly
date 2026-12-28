@@ -144,8 +144,8 @@ export default {
     release: "Выход из тюрьмы",
   },
 
-  // art: the portrait on the seals of bought lots. Exactly eight, at a table there are
-  // six people at most.
+  // art: the portrait on the seals of bought lots. Without a model the figurine is this
+  // drawing cut out of cardboard. Exactly sixteen, at a table there are six people at most.
   pieces: [
     { name: "Лиса", color: "#f37762", model: "piece-0", art: "piece-0" },
     { name: "Дракон", color: "#20b6a7", model: "piece-1", art: "piece-1" },
@@ -155,6 +155,14 @@ export default {
     { name: "НЛО", color: "#93c83d", model: "piece-5", art: "piece-5" },
     { name: "Козочка", color: "#bb8455", model: "piece-6", art: "piece-6" },
     { name: "Лягушка", color: "#ee6fa6", model: "piece-7", art: "piece-7" },
+    { name: "Самолёт", color: "#1f5fbf", art: "world/piece-0" },
+    { name: "Чемодан", color: "#c2410c", art: "world/piece-1" },
+    { name: "Компас", color: "#9a6b00", art: "world/piece-2" },
+    { name: "Глобус", color: "#15803d", art: "world/piece-3" },
+    { name: "Паспорт", color: "#a81e2d", art: "world/piece-4" },
+    { name: "Поезд", color: "#475569", art: "world/piece-5" },
+    { name: "Яхта", color: "#0e7490", art: "world/piece-6" },
+    { name: "Камера", color: "#be185d", art: "world/piece-7" },
   ],
   // Takes figurines to the jail.
   officer: { model: "officer", color: "#33509f" },

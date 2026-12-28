@@ -284,7 +284,31 @@ Playing card back design, full bleed, one big thick question mark in a large rou
 Playing card back design, full bleed, one closed envelope with a big round wax seal in a large round medallion in the center, wide plain sun rays behind it, a small star in each corner, cream border line along the edge, symmetrical. Stylized flat vector illustration, modern board game art. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the medallion. Rich clean colors: dominant deep royal blue, with warm red, deep teal blue, dark green, cream. Straight flat view --ar 5:7 --style raw --stylize 100 --no perspective, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people, table, rounded corners, buildings
 ```
 
+## Центр поля, 2
+
+В Image Prompt положите нынешний центр `art/center.png`: он держит ракурс и расстановку. В Style Reference, как всегда, Париж и Москва.
+
+Домики нужны маленькие и у краёв: кубики катаются по середине и отскакивают от стен. Пустая площадка в ближнем углу остаётся под две колоды.
+
+### Городок со всего света для Meshy, `world-center`
+
+```text
+Stylized vector illustration of a square board game town, seen from high above at an isometric angle, one corner towards the viewer, the whole square platform is visible with a low cream stone border. Three by three square lawns divided by wide straight cream paths. In the middle lawn a low round fountain with a small blue and green globe in it, around it a flat compass rose of light and dark paving stones. Tiny low houses stand only along the outer edges, two on a lawn, wide free lawn between them, all of the same small height, each from another country: a cream Paris house with a dark blue mansard roof, an orange Gdansk house with a stepped gable, a white English cottage with a green door and two chimneys, a cream Prague house with a steep red roof, a sand house with a small turquoise dome, a pink wooden house with a small striped onion dome, a light blue wooden house, a small brick house with a round water tank on the roof. The lawn in the corner nearest to the viewer has no houses, only an empty flat cream paved square. Every house leans a little and tapers like a wedge, roofs swoop. A few round ball trees. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes. Calm clean colors: soft sage green lawns, cream paths, with deep teal blue, warm orange, ochre yellow, raspberry pink. Isolated on a plain white background --ar 1:1 --iw 1 --style raw --stylize 100 --no tall buildings, skyscrapers, giant statue, landmark, crowded houses, houses in the center, sky, clouds, glossy highlights, reflections, glow, gradients, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people, cars
+```
+
+Выбирайте вариант, где домики не сливаются друг с другом и видны все четыре угла площадки. В Meshy: Image to 3D, одна модель, с текстурой, GLB. Файл можно прислать как есть, поворот, размер и стены для кубиков я подгоню сам.
+
+### Запасной: плоская карта сверху, без Meshy, `world-center-flat`
+
+Печатается прямо на поле, как сами клетки. Для кубиков остаётся открытое поле, отскакивать им будет не от чего, кроме колод и бортов. Image Prompt здесь не нужен.
+
+```text
+Stylized flat vector illustration, square city map seen straight from above, exact top view without perspective. In the middle a round plaza with a big compass rose of light and dark paving stones and a small round blue pool in its center. Four wide cream avenues run from the plaza to the middle of each side. Between them soft sage green parks with tiny roofs seen from above only along the outer edges: dark blue mansard, orange, red, turquoise dome, striped onion dome, green. One narrow blue canal with two small bridges crosses a corner. The lower left park has no roofs, only an empty flat cream paved square. Round ball trees with short hard shadows, a thin dashed flight route with one tiny white airplane crosses the map. Calm composition with a lot of free lawn. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges. Calm clean colors: soft sage green, cream, deep teal blue, warm orange, ochre yellow, raspberry pink. Full bleed, fills the whole square --ar 1:1 --style raw --stylize 100 --no perspective, isometric, side view, horizon, frame, border, 3d render, tall buildings, skyscrapers, giant statue, landmark, crowded houses, houses in the center, sky, clouds, glossy highlights, reflections, glow, gradients, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people, cars
+```
+
 ## Фишки, 8
+
+Все восемь уже в игре картонными фишками, вырезанными из рисунков. Пришлёте модель из Meshy, она заменит картонную.
 
 ### Самолёт, `world-piece-0`, готово
 

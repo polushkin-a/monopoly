@@ -1,6 +1,8 @@
 // Издание «Города мира». Переопределяет только то, что отличается от city.js.
 // Цены, аренда и логика карточек берутся из общих shared/board.js и shared/cards.js.
 
+import city from "./city.js";
+
 export default {
   name: "Города мира",
   subtitle: "Вокруг света",
@@ -119,16 +121,8 @@ export default {
     arrest: "Депортация в тюрьму",
   },
 
-  pieces: {
-    0: { name: "Самолёт", color: "#3b82f6" },
-    1: { name: "Чемодан", color: "#8b5cf6" },
-    2: { name: "Компас", color: "#f59e0b" },
-    3: { name: "Глобус", color: "#10b981" },
-    4: { name: "Паспорт", color: "#ef4444" },
-    5: { name: "Поезд", color: "#64748b" },
-    6: { name: "Яхта", color: "#06b6d4" },
-    7: { name: "Камера", color: "#ec4899" },
-  },
+  // Дорожные вещи вперёд, звери за ними
+  pieces: [...city.pieces.slice(8), ...city.pieces.slice(0, 8)],
 
   bots: ["Дипломат", "Пилигрим", "Авиатор", "Капитан", "Кочевник"],
   bank: { name: "Центробанк", art: "world/bank" },

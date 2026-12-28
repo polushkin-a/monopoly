@@ -2,7 +2,7 @@
 // Names, drawings and colours are in shared/editions.
 export const maxPlayers = 6;
 // There are more figurines than seats at a table.
-export const pieceCount = 8;
+export const pieceCount = 16;
 // Figurines nobody has taken yet: bots get them in this order.
 export const freePieces = (taken) =>
   Array.from({ length: pieceCount }, (_, i) => i).filter(
