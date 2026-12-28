@@ -178,34 +178,46 @@ function tileMap(b) {
     q.rect(x, y, pw, ph);
     q.clip();
     const img = pictures[b.art];
-    // A whole scene brings its own sky: it is a framed print on the paper.
-    if (!b.scene) {
-      const sky = q.createLinearGradient(0, y, 0, y + ph);
-      sky.addColorStop(0, "#9fd8f6");
-      sky.addColorStop(1, "#eefaff");
-      q.fillStyle = sky;
-      q.fillRect(x, y, pw, ph);
-      wave(x, y + (ph - foot) * 0.74, pw, y + ph, mix(tint, "#ffffff", 0.35));
+    if (img && b.scene) {
+      // A whole scene is printed from edge to edge and goes a little under the foot.
+      // Above a foot it keeps its width, its top line of sky fills the rest.
+      const room = ph - foot + (foot && 16),
+        wide = pw / img.width,
+        k = foot ? wide : Math.max(wide, room / img.height),
+        gap = room - img.height * k;
+      if (gap > 0) q.drawImage(img, 0, 0, img.width, 1, x, y, pw, gap + 1);
+      q.drawImage(
+        img,
+        x + (pw - img.width * k) / 2,
+        y + (gap > 0 ? gap : gap * 0.15),
+        img.width * k,
+        img.height * k,
+      );
+      return q.restore();
     }
+    const sky = q.createLinearGradient(0, y, 0, y + ph);
+    sky.addColorStop(0, "#9fd8f6");
+    sky.addColorStop(1, "#eefaff");
+    q.fillStyle = sky;
+    q.fillRect(x, y, pw, ph);
+    wave(x, y + (ph - foot) * 0.74, pw, y + ph, mix(tint, "#ffffff", 0.35));
     if (img) {
-      const k = 0.84 * Math.min(pw / img.width, (ph - foot) / img.height),
-        spot = [
-          x + (pw - img.width * k) / 2,
-          y + (ph - foot - img.height * k) / 2,
-          img.width * k,
-          img.height * k,
-        ];
-      q.drawImage(img, ...spot);
-      if (b.scene) {
-        q.strokeStyle = deepTint;
-        q.lineWidth = 4;
-        q.strokeRect(...spot);
-      }
+      const k = 0.84 * Math.min(pw / img.width, (ph - foot) / img.height);
+      q.drawImage(
+        img,
+        x + (pw - img.width * k) / 2,
+        y + (ph - foot - img.height * k) / 2,
+        img.width * k,
+        img.height * k,
+      );
     }
     q.restore();
   }
   const cost = b.price ?? (b.type === "tax" ? "−" + b.amount : ""),
-    band = b.group == null ? 0 : 92;
+    // With scenes every cell has a band, a quiet one without a district: so the
+    // drawings and the words of a whole side stand in one line.
+    band = b.group == null && !b.scene ? 0 : 92,
+    bandColor = b.group == null ? mix(b.panel, deepTint, 0.22) : b.color;
   if (b.i === 10) {
     text(b.name, 104, w / 2, 556, w - 60);
     q.translate(98, 235);
@@ -217,9 +229,9 @@ function tileMap(b) {
   } else if (side) {
     // The band faces the park, the words stay at the outer edge.
     const left = row === 3,
-      pw = 320;
+      pw = b.scene ? 288 : 320;
     picture(left ? w - band - pw : band, 0, pw, h, 0);
-    q.fillStyle = b.color;
+    q.fillStyle = bandColor;
     if (band) q.fillRect(left ? w - band : 0, 0, band, h);
     const mark = cost ? 32 : 0,
       room = w - band - pw - mark,
@@ -236,17 +248,16 @@ function tileMap(b) {
     const top = row === 0,
       start = !top && band ? band : 0,
       end = top ? h - band : h,
-      foot = !cost ? 0 : top ? 92 : 122;
-    q.fillStyle = b.color;
+      foot = !cost && !b.scene ? 0 : top ? 92 : 122;
+    q.fillStyle = bandColor;
     if (band) q.fillRect(0, top ? h - band : 0, w, band);
     title(w / 2, start + 62, w - 18);
     // Houses on the far band rise in front of the price: leave them room.
     const lift = top && band ? 30 : 0;
     picture(0, start + 118, w, end - start - 118, foot + lift);
-    if (cost) {
-      wave(0, end - foot - lift, w, end, deepTint, 8);
-      text(cost, 66, w / 2, end - foot - lift + 50, w - 30, "#fff");
-    }
+    if (foot)
+      wave(0, end - foot - lift, w, end, cost ? deepTint : bandColor, 8);
+    if (cost) text(cost, 66, w / 2, end - foot - lift + 50, w - 30, "#fff");
   }
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
