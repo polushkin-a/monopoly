@@ -236,7 +236,7 @@ Stylized flat vector illustration of one building, modern board game box art. A 
 Stylized flat vector illustration, modern board game box art. A small airport. Tall control tower with a wide glass top, low terminal with one long window, white passenger airplane taking off above it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant warm red, with sky blue, white, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-### Тюрьма для Meshy, `world-10`
+### Тюрьма для Meshy, `world-10`, готово
 
 Один рисунок пойдёт и в карточку, и в модель на поле. В Image Prompt положите нынешнюю тюрьму `art/cell-10.png`: она держит ракурс и двор. В Style Reference Париж и Москва.
 
@@ -309,6 +309,24 @@ Stylized vector illustration of a wide open town park on a square board game pla
 ```text
 Stylized flat vector illustration, square city map seen straight from above, exact top view without perspective. In the middle a round plaza with a big compass rose of light and dark paving stones and a small round blue pool in its center. Four wide cream avenues run from the plaza to the middle of each side. Between them soft sage green parks with tiny roofs seen from above only along the outer edges: dark blue mansard, orange, red, turquoise dome, striped onion dome, green. One narrow blue canal with two small bridges crosses a corner. The lower left park has no roofs, only an empty flat cream paved square. Round ball trees with short hard shadows, a thin dashed flight route with one tiny white airplane crosses the map. Calm composition with a lot of free lawn. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges. Calm clean colors: soft sage green, cream, deep teal blue, warm orange, ochre yellow, raspberry pink. Full bleed, fills the whole square --ar 1:1 --style raw --stylize 100 --no perspective, isometric, side view, horizon, frame, border, 3d render, tall buildings, skyscrapers, giant statue, landmark, crowded houses, houses in the center, sky, clouds, glossy highlights, reflections, glow, gradients, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people, cars
 ```
+
+## Домик и отель, 2
+
+Ставятся на цветную полосу города: до четырёх домиков в ряд или один отель. На поле они совсем маленькие, поэтому формы крупные, деталей почти нет. Домик зелёный, отель красный, как значки на карточках. В Style Reference Париж и Москва, Image Prompt не нужен.
+
+### Домик для Meshy, `world-house`
+
+```text
+Stylized vector illustration of one single small toy house, a board game token, seen from above at a steep angle, front side turned to the viewer. Narrow and compact, one storey, the short gable wall with the door is in front, the house is a little deeper than wide. Plain cream walls that taper like a wedge, one big dark teal door, one small square window above it. A big heavy swooping pointed roof in bright leaf green covers most of the house and hangs over the walls, one short thick crooked chimney in warm orange. The house leans a little, its bottom is flat and level. Very few large details, chunky simple shapes that stay readable at the size of a fingernail. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes. Clean colors: leaf green, cream, dark teal, a little warm orange. Isolated on a plain white background, the whole object is visible with free space around it --ar 1:1 --sw 100 --style raw --stylize 50 --no ground plate, garden, trees, bushes, fence, other houses, street, thin parts, antenna, flags, small bricks, shingles, many windows, sky, clouds, glossy highlights, reflections, glow, gradients, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
+```
+
+### Отель для Meshy, `world-hotel`
+
+```text
+Stylized vector illustration of one single grand hotel, a board game token, seen from above at a steep angle, long front side turned to the viewer. Wide and compact, about one and a half times wider than deep, three storeys, clearly bigger than a cottage. Plain cream walls that taper like a wedge, one row of three big dark teal windows, one wide dark teal door under a thick golden awning. A big heavy swooping mansard roof in warm red covers the whole top, in the middle of the roof one thick golden ball on a short red turret. The hotel leans a little, its bottom is flat and level. Very few large details, chunky simple shapes that stay readable at the size of a fingernail. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes. Clean colors: warm red, cream, dark teal, a little ochre yellow. Isolated on a plain white background, the whole object is visible with free space around it --ar 1:1 --sw 100 --style raw --stylize 50 --no ground plate, garden, trees, bushes, fence, other houses, street, thin parts, antenna, flags, small bricks, shingles, many windows, sky, clouds, glossy highlights, reflections, glow, gradients, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
+```
+
+Выбирайте варианты, где крыша большая и сразу видна сверху. В Meshy: Image to 3D, с текстурой, GLB, каждый отдельным файлом. Размер и поворот подгоню сам.
 
 ## Фишки, 8
 

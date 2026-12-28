@@ -22,7 +22,12 @@ export default {
     8: { name: "Брест", art: "world/8", scene: true },
     9: { name: "Минск", art: "world/9", scene: true },
 
-    // 10: тюрьма из city.js, её рисунок и модель общие
+    10: {
+      name: "Тюрьма",
+      art: "world/10",
+      model: "world/jail",
+      note: "В гостях",
+    },
     11: { name: "Казань", art: "world/11", scene: true },
     12: { name: "Энергосеть", art: "world/12", scene: true },
     13: { name: "Санкт-Петербург", art: "world/13", scene: true },
@@ -75,7 +80,7 @@ export default {
       about: "За каждый пройденный круг банк выплачивает 200.",
       visit: "Пройден вылет: +200",
     },
-    jail: { color: "#f58220", panel: "#f2f2f2" },
+    jail: { color: "#6f83a8", panel: "#f2f2f2" },
     rest: {
       color: "#1fb25a",
       panel: "#f2f2f2",
