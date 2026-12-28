@@ -2,6 +2,8 @@ import { cardOf, edition } from "../shared/editions.js";
 
 const number = (n) => new Intl.NumberFormat("ru-RU").format(n);
 const fee = (n) => number(n) + " монет";
+// How long the card of somebody else lies on the table. The own one waits for a button.
+export const reading = 5500;
 function drawn(look, player, index, step, seq) {
   const { icon, title, text, house, to, jail, art } = cardOf(look, step.card, seq);
   return {
@@ -21,6 +23,7 @@ function drawn(look, player, index, step, seq) {
     shows: jail ? 30 : to,
     art,
     large: true,
+    drawn: true,
   };
 }
 // The engine lists every stop of a move. The first one is walked cell by cell,
@@ -40,20 +43,37 @@ export function makeRoute(prev, next, now, reduced = false) {
   const legs = steps.map((step, k) => {
     const arrest = !!step.arrest,
       jump = k > 0 && !arrest;
-    if (k || arrest) total += pause;
+    const rest = steps[k - 1]?.card == null ? pause : reading;
+    if (k || arrest) total += rest;
     let duration = ((step.to - from + 40) % 40) * (bot ? 170 : 210);
     if (jump) duration = bot ? 700 : 850;
     if (arrest)
       duration =
         Math.max(6, Math.min(20, Math.abs(step.to - from))) * (bot ? 130 : 180);
     if (reduced) duration = 0;
-    const leg = { ...step, from, jump, start: total, duration, pause };
+    const leg = { ...step, from, jump, start: total, duration, pause: rest };
     total += duration;
     from = step.to;
     return leg;
   });
   return { player: m.player, seq: m.seq, to: from, start: now, legs, total };
 }
+// Where a walk waits until its player has read the card and presses the button:
+// after which leg, when it stops and from where on the clock of the walk it goes on.
+export const holds = (route) =>
+  route.legs.flatMap((leg, k) => {
+    const next = route.legs[k + 1];
+    // The policeman needs the last moments of the pause to come.
+    return leg.card != null && next
+      ? [
+          {
+            leg: k,
+            at: leg.start + leg.duration,
+            resume: next.start - (next.arrest ? Math.min(900, next.pause) : 150),
+          },
+        ]
+      : [];
+  });
 // A card jumps straight to its destination. Jail walks the signed distance
 // instead of crossing Start. With reduced motion only the arrival is visible.
 export function stepSounds(route) {

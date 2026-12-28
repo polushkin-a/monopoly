@@ -6,7 +6,7 @@ import { createGame, apply, botAction, dress } from "./shared/engine.js";
 import { freePieces, maxPlayers } from "./shared/board.js";
 import { edition, editions } from "./shared/editions.js";
 import { randomInt, randomUUID } from "./shared/random.js";
-import { makeRoute } from "./src/events.js";
+import { makeRoute, reading } from "./src/events.js";
 import { fingerprint, pack, unpack } from "./saves.js";
 const clients = new Set();
 const rooms = new Map();
@@ -337,7 +337,7 @@ function schedule(r, show = 0) {
   const delay =
     s.move?.seq === s.revision
       ? makeRoute({ revision: s.revision - 1, players: s.players }, s, 0)
-          .total + 2800
+          .total + (s.move.steps.at(-1).card == null ? 2800 : reading)
       : show || 1800;
   r.timer = setTimeout(() => {
     try {

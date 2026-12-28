@@ -45,7 +45,7 @@ import {
   effects,
 } from "./Stage.jsx";
 import { Home, Room, download } from "./Lobby.jsx";
-import { changes, stepSounds } from "./events.js";
+import { changes, holds, reading, stepSounds } from "./events.js";
 import { loadModels } from "./figures.js";
 import { alone, local, openSocket, server } from "./link.js";
 import { play, unlockSound } from "./sound.js";
@@ -94,6 +94,7 @@ const nothing = {
   sold: null,
   total: null,
   busy: false,
+  hold: false,
   cashDelay: 0,
 };
 // These events end the visit to a cell, so its card leaves the table.
@@ -172,7 +173,9 @@ export function App({ initial = null, initialModal = "" }) {
     }));
   const timers = useRef(new Set()),
     serial = useRef(0),
-    stage = useRef(null);
+    stage = useRef(null),
+    // Lets the figurine go on after its player has read the card.
+    resume = useRef(null);
   const socket = useRef(null),
     // The message that opened a game run by this browser, and a way to switch.
     solo = useRef(null),
@@ -198,6 +201,7 @@ export function App({ initial = null, initialModal = "" }) {
   function stop() {
     timers.current.forEach(clearTimeout);
     timers.current.clear();
+    resume.current = null;
   }
   function addFx(items, ms) {
     const list = items.map((x) => ({ ...x, id: ++serial.current }));
@@ -228,25 +232,56 @@ export function App({ initial = null, initialModal = "" }) {
       route: walk,
       cash = [],
     } = changes(prev, next, m.seat, performance.now(), calm);
+    // Everything below happens at its moment on the clock of the walk. The clock stops at
+    // a card this player has drawn and goes on when the button is pressed.
+    const cues = [],
+      cue = (at, fn) => cues.push([at, fn]),
+      stops =
+        walk?.player === m.seat && !next.players[m.seat].bot ? holds(walk) : [],
+      pay = walk ? walk.total + 500 : 60;
+    function run(from, n) {
+      const hold = stops[n],
+        after = n ? stops[n - 1].at : -1,
+        until = hold?.at ?? Infinity,
+        now = performance.now();
+      if (walk)
+        setRoute({
+          ...walk,
+          start: now - from,
+          legs: walk.legs.slice(0, hold && hold.leg + 1),
+        });
+      patch({ cashDelay: hold ? null : calm ? 0 : pay + 1250 - from });
+      for (const [at, fn] of cues)
+        if (at > after && at <= until) {
+          const wait = Math.max(0, at - from);
+          later(() => fn(performance.now() - now - wait), wait);
+        }
+      if (hold)
+        later(() => {
+          if (previous.current?.game?.move?.seq !== walk.seq) return;
+          patch({ hold: true });
+          resume.current = () => {
+            resume.current = null;
+            patch({ hold: false, landing: null });
+            run(hold.resume, n + 1);
+          };
+        }, hold.at - from);
+    }
     if (walk) {
-      setRoute(walk);
-      for (const { at, kind } of stepSounds(walk)) {
-        const due = walk.start + at;
-        later(
-          () => {
-            if (performance.now() - due < 110) sfx(kind);
-          },
-          Math.max(0, due - performance.now()),
-        );
-      }
-      patch({ busy: walk.seq });
-      later(
-        () => patch((v) => (v.busy === walk.seq ? { busy: false } : {})),
-        walk.total,
+      resume.current = null;
+      for (const { at, kind } of stepSounds(walk))
+        cue(at, (late) => late < 110 && sfx(kind));
+      patch({ busy: walk.seq, hold: false });
+      cue(walk.total, () =>
+        patch((v) => (v.busy === walk.seq ? { busy: false } : {})),
       );
     }
     const rolled = next.lastRoll !== prev.lastRoll;
-    if (walk || rolled || events.some((e) => closing.includes(e.kind)))
+    if (
+      walk ||
+      rolled ||
+      (!resume.current && events.some((e) => closing.includes(e.kind)))
+    )
       // The card of a purchase stays its time even if the turn has passed on.
       patch((v) => (v.landing?.deal && !rolled ? {} : { landing: null }));
     if (rolled) {
@@ -259,7 +294,7 @@ export function App({ initial = null, initialModal = "" }) {
     }
     for (const e of events) {
       const card = { ...e, id: ++serial.current };
-      later(() => {
+      cue(e.delay ?? 0, () => {
         const sound = effects[e.kind]?.[3];
         // Give the landing its own attack before a payment or card sound.
         if (walk && e.delay > 0) {
@@ -279,7 +314,7 @@ export function App({ initial = null, initialModal = "" }) {
                 patch((v) =>
                   v.landing?.id === card.id ? { landing: null } : {},
                 ),
-              3400,
+              e.drawn ? reading : 3400,
             );
         };
         if (e.kind === "won" || e.swap) {
@@ -297,20 +332,16 @@ export function App({ initial = null, initialModal = "" }) {
         } else if (e.large || e.deal) lay();
         else if (!(e.kind === "auction" && next.auction))
           patch((v) => ({ queue: [...v.queue.slice(-4), card] }));
-      }, e.delay ?? 0);
+      });
     }
-    const pay = walk ? walk.total + 500 : 60;
-    patch({ cashDelay: calm ? 0 : pay + 1250 });
     if (cash.length)
-      later(
-        () =>
-          addFx(
-            cash.map((c) => ({ type: "amount", ...c })),
-            2700,
-          ),
-        pay,
+      cue(pay, () =>
+        addFx(
+          cash.map((c) => ({ type: "amount", ...c })),
+          2700,
+        ),
       );
-    if (calm) return;
+    if (calm) return run(0, 0);
     const losers = cash.filter((c) => c.amount < 0),
       gainers = cash.filter((c) => c.amount > 0);
     const payers = losers.map((c) => [
@@ -347,7 +378,8 @@ export function App({ initial = null, initialModal = "" }) {
       )
       .slice(0, 6);
     if (transfers.length + moved.length)
-      later(() => addFx([...transfers, ...moved], 2900), pay);
+      cue(pay, () => addFx([...transfers, ...moved], 2900));
+    run(0, 0);
   };
   function send(m) {
     if (server && alone(m)) {
@@ -988,9 +1020,22 @@ export function App({ initial = null, initialModal = "" }) {
                           ? () => setSelected(null)
                           : isBuy
                             ? null
-                            : () => patch({ landing: null })
+                            : () =>
+                                resume.current
+                                  ? resume.current()
+                                  : patch({ landing: null })
                       }
                     />
+                  )}
+                  {show.hold && selected == null && (
+                    <div className="actions">
+                      <button
+                        className="primary big"
+                        onClick={() => resume.current?.()}
+                      >
+                        Дальше
+                      </button>
+                    </div>
                   )}
                   {prompt && <p className="prompt">{prompt}</p>}
                   {(lotButtons || turnButtons) && (

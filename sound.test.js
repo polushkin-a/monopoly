@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { simulate } from "./physics.js";
-import { makeRoute, stepSounds, legAt } from "./src/events.js";
+import { holds, makeRoute, reading, stepSounds, legAt } from "./src/events.js";
 import { bindDice } from "./src/throw.js";
 import { play } from "./src/sound.js";
 
@@ -43,6 +43,28 @@ test("Jumps and reduced motion skip imaginary tiles, arrests walk backwards", ()
   assert.deepEqual(stepSounds(route(1, [{ to: 12 }], false, true)), [
     { kind: "land", at: 0 },
   ]);
+});
+
+test("A drawn card stops the walk until its reader lets it go on", () => {
+  assert.deepEqual(holds(route(4, [{ to: 7 }])), []);
+  // The last card stays on the table anyway: nothing comes after it.
+  assert.deepEqual(holds(route(4, [{ to: 7, card: 13 }])), []);
+  const r = route(4, [
+    { to: 7, card: 5 },
+    { to: 10, arrest: true },
+  ]);
+  const [stop, ...rest] = holds(r);
+  assert.equal(rest.length, 0);
+  assert.equal(stop.leg, 0);
+  assert.equal(stop.at, 600 + 3 * 210);
+  assert.equal(r.legs[1].start, stop.at + reading);
+  assert.equal(stop.resume, r.legs[1].start - 900);
+  // While it waits, only the legs before the card are known: the figurine stands still.
+  const held = { ...r, legs: r.legs.slice(0, stop.leg + 1) };
+  assert.deepEqual(
+    [legAt(held, r.start + 1e6).to, legAt(held, r.start + 1e6).fraction],
+    [7, 1],
+  );
 });
 
 function throwPair() {

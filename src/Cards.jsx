@@ -38,13 +38,13 @@ export function Coin({ n }) {
     </span>
   );
 }
-// Counts to the new amount once the coins have landed.
+// Counts to the new amount once the coins have landed. Without a delay it waits for one.
 export function Cash({ value, delay = 0 }) {
   const [shown, setShown] = useState(value);
   const current = useRef(value);
   useEffect(() => {
     const from = current.current;
-    if (from === value) return;
+    if (from === value || delay == null) return;
     let frame;
     const timer = setTimeout(() => {
       const start = performance.now();
@@ -63,7 +63,7 @@ export function Cash({ value, delay = 0 }) {
       cancelAnimationFrame(frame);
       current.current = value;
     };
-  }, [value]);
+  }, [value, delay == null]);
   return <Coin n={shown} />;
 }
 // A figurine by its number, of: the edition it belongs to.
