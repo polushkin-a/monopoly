@@ -779,6 +779,180 @@ header,
   font-weight: 1000;
 }
 
+/* Who goes first: everybody's throw */
+.lots {
+  max-width: 96vw;
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.lots li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  flex: 0 1 84px;
+  min-width: 0;
+  padding: 3px 5px 5px;
+  color: var(--ink);
+  background: var(--card);
+  border: var(--line);
+  border-radius: var(--r2);
+}
+.lots .piece {
+  width: 44px;
+  height: 46px;
+  margin: 0;
+}
+.lots span:not(.piece) {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+.lots b {
+  line-height: 1.1;
+}
+.lots .now {
+  outline: 4px solid var(--accent);
+}
+.lots .passed {
+  color: var(--ink-dim);
+  background: color-mix(in srgb, var(--card) 78%, var(--bg));
+}
+.lots .passed .piece {
+  opacity: 0.5;
+}
+/* A deal on the table */
+.notice {
+  gap: 10px;
+  max-width: min(560px, 94vw);
+  white-space: normal;
+  text-align: left;
+}
+.notice svg {
+  flex: none;
+}
+.incomingDeal {
+  display: grid;
+  gap: 4px;
+}
+.turnbar .notice b {
+  font-size: 15px;
+}
+.turnbar .notice .terms b {
+  font-size: 13px;
+}
+.terms {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 10px;
+}
+.goods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 0;
+  list-style: none;
+}
+.goods li,
+.dialog .goods li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  color: var(--paper-ink);
+  background: var(--paper);
+  border: 1.5px solid var(--paper-edge);
+  border-radius: var(--r1);
+  font-size: 14px;
+  font-weight: 800;
+}
+.goods .none {
+  opacity: 0.7;
+}
+.swatchDot {
+  width: 11px;
+  height: 15px;
+  background: var(--stripe);
+  border-radius: 2px;
+}
+.dealBadge {
+  position: absolute;
+  z-index: 1;
+  right: -8px;
+  bottom: -11px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--ring);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.dealBadge.in {
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: transparent;
+  animation: nudge 1.6s infinite;
+}
+/* Puts a window aside to look at the board */
+.fold {
+  justify-self: end;
+  min-height: 36px;
+  padding: 3px 12px;
+  font-size: 14px;
+}
+.auctionStage .fold {
+  grid-column: 1 / -1;
+  margin-bottom: -10px;
+}
+.dialoghead .fold {
+  margin: 0 12px 0 auto;
+}
+.center[data-low] .prompt {
+  justify-self: center;
+  padding: 5px 14px;
+  background: var(--panel);
+  border-radius: var(--r2);
+}
+/* Advice */
+.tip {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px;
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 30px 11px 11px;
+  color: var(--ink);
+  background: var(--card);
+  border: var(--line);
+  border-radius: var(--r2);
+  font-size: 14px;
+  line-height: 1.32;
+}
+.closeTip {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 26px;
+  min-height: 26px;
+  padding: 0;
+  color: var(--ink-dim);
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.aside {
+  font-size: 14px;
+  color: var(--ink-dim);
+}
+
 /* The middle of the table: a card and what can be done now */
 .center {
   position: absolute;
@@ -1477,6 +1651,10 @@ header,
   translate: -50% -50%;
   animation: amount 2.5s 0.1s both;
 }
+.amount[data-side="right"] {
+  translate: 0 -50%;
+  transform-origin: 0 50%;
+}
 .amount.plus {
   color: #8df0b4;
 }
@@ -1994,7 +2172,116 @@ header,
   }
 }
 
+/* The board of an edition before the game */
+.taste {
+  display: grid;
+  justify-items: stretch;
+  width: 100%;
+  gap: 8px;
+  padding: 10px 12px;
+}
+.taste > span:last-child {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.tasteArts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+.taste .picture {
+  height: 62px;
+  border-radius: calc(var(--r2) - 6px);
+}
+.dialog.preview {
+  width: min(1020px, 100%);
+}
+.previewStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 16px;
+}
+.previewBoard {
+  position: relative;
+  height: min(54dvh, 560px);
+  overflow: hidden;
+  background: var(--bg);
+  border-radius: var(--r2);
+  container-type: size;
+}
+.previewBoard .canvas-host,
+.previewBoard .flat {
+  inset: 0;
+}
+.previewBoard .canvas-host canvas {
+  position: absolute;
+}
+.previewStage figure {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin: 0;
+}
+.previewStage figure .picture {
+  border-radius: var(--r2);
+}
+.previewStage figcaption {
+  display: grid;
+  min-height: 46px;
+}
+.previewStage figcaption b {
+  font-size: 19px;
+  font-weight: 1000;
+}
+.previewArts {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 5px 5px 10px;
+}
+.previewArts > * {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  min-height: 0;
+  padding: 0;
+}
+.previewArts > img {
+  object-fit: contain;
+}
+.previewArts .picture {
+  width: 100%;
+  height: 100%;
+}
+.previewArts [aria-pressed="true"] {
+  outline: 4px solid var(--accent);
+}
+@media (max-width: 820px) {
+  .previewStage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .previewBoard {
+    height: min(92vw, 44dvh);
+  }
+  .previewStage figure {
+    grid-template: auto / 96px minmax(0, 1fr);
+    align-items: center;
+  }
+  .previewStage figure .picture {
+    height: 76px;
+  }
+  .previewArts > * {
+    width: 68px;
+    height: 68px;
+  }
+}
+
 /* Dialogs */
+.backdrop[hidden] {
+  display: none;
+}
 .backdrop {
   position: fixed;
   inset: 0;
@@ -2005,6 +2292,7 @@ header,
   background: rgb(from color-mix(in srgb, var(--bg) 40%, #000) r g b / 0.74);
 }
 .dialog {
+  grid-template-columns: minmax(0, 1fr);
   width: min(580px, 100%);
   max-height: 94dvh;
   overflow: auto;
@@ -2111,9 +2399,61 @@ header,
   border-radius: 6px;
 }
 .dialog.portfolio,
-.dialog.trade,
 .dialog.offers {
   width: min(1020px, 100%);
+}
+.dialog.trade {
+  width: min(1440px, 100%);
+}
+/* The whole district at once: what the player has and what is missing. */
+.stakes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 10px;
+}
+.tradeSets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(290px, 100%), 1fr));
+  align-content: start;
+  gap: 14px 16px;
+  height: calc(94dvh - 520px);
+  min-height: 330px;
+  overflow: auto;
+  padding: 5px;
+}
+.tradeSet {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.tradeSet h5 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 900;
+}
+.tradeSet h5 small {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-dim);
+}
+.tradeCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 8px;
+}
+.tradeSet .miniInfo {
+  padding: 4px 6px 6px;
+  font-size: 13px;
+}
+.tradeSet .miniInfo b,
+.tradeSet .slot b {
+  font-size: 13px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 .wealth {
   display: grid;
@@ -2202,6 +2542,7 @@ header,
 }
 .sideAssets {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   align-content: start;
   min-width: 0;
@@ -2260,8 +2601,95 @@ header,
 .passes svg {
   flex: none;
 }
-.funds input {
-  width: 118px;
+.has {
+  display: grid;
+  justify-items: end;
+  font-weight: 900;
+}
+.sideAssets h4 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 2px 0 -4px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.sideAssets h4 small,
+.stake small {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-dim);
+}
+/* Coins and jail passes in a deal: a row of their own, bright once they are in */
+.stake {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 10px;
+  min-height: 60px;
+  padding: 8px 10px;
+  border: 2px dashed var(--card-edge);
+  border-radius: var(--r2);
+}
+.stake[data-on] {
+  border: 2px solid var(--coin);
+  background: color-mix(in srgb, var(--coin) 22%, var(--field));
+}
+.stake b {
+  line-height: 1.15;
+}
+.stake > strong {
+  font-size: 26px;
+  font-weight: 1000;
+}
+.stake input {
+  width: 116px;
+  text-align: right;
+  font-size: 21px;
+  font-weight: 1000;
+}
+.bigCoin {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #b8740f;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #ffe58f 0 32%,
+    #e59b13 34% 42%,
+    var(--coin) 44%
+  );
+}
+.passIcon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--paper-ink);
+  background: #f0a35a;
+  border-radius: var(--r1);
+}
+.quick {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 7px;
+}
+.quick button {
+  flex: 1 1 auto;
+  min-height: 38px;
+  padding: 3px 8px;
+  font-size: 15px;
+}
+.outcome {
+  margin-top: 6px;
+  font-weight: 900;
+}
+.outcome.good {
+  color: var(--good);
+}
+.outcome.bad {
+  color: var(--bad);
 }
 .negative {
   color: var(--bad);
@@ -2366,6 +2794,16 @@ header,
 }
 .boardarea:has(.flat) .cam {
   display: none;
+}
+.flat .pledged::after {
+  content: "Залог";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #fffdf1;
+  background: rgb(24 28 48 / 0.62);
+  font-size: 1.25em;
 }
 .flatCenter {
   grid-area: 2 / 2 / 11 / 11;
@@ -2826,6 +3264,17 @@ img.prop {
   .rail .logstrip {
     display: none;
   }
+  /* No column for it here: the advice lies over the lower edge of the board. */
+  .tip {
+    position: fixed;
+    left: 50%;
+    bottom: 274px;
+    width: min(420px, 94vw);
+    translate: -50% 0;
+  }
+  .app:has(.auctionStage, .center[data-low] .prompt) .tip {
+    display: none;
+  }
 }
 @media (max-width: 820px) {
   header {
@@ -3061,7 +3510,36 @@ img.prop {
     grid-template-columns: 1fr;
   }
   .deck {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
     max-height: 236px;
+  }
+  .quick button {
+    padding-inline: 4px;
+    font-size: 14px;
+  }
+  .stake input {
+    width: 92px;
+  }
+  .dialoghead .fold {
+    font-size: 13px;
+  }
+  .dialoghead h2 {
+    min-width: 0;
+    font-size: 22px;
+  }
+  .dialoghead .circle {
+    flex: none;
+  }
+  /* The balance under it has to stay readable: only the sign, in the corner. */
+  .dealBadge {
+    top: -7px;
+    right: -5px;
+    bottom: auto;
+    padding: 4px;
+    font-size: 0;
+  }
+  .notice .terms {
+    display: none;
   }
   .dealFooter {
     flex-wrap: wrap;

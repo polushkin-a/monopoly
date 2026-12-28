@@ -108,7 +108,13 @@
 [data-look="flat"] :is(.tag, .ownerTag, .rates div, .swatch i) {
   border-radius: 2px;
 }
-[data-look="flat"] :is(.coin i, .flyCoin) {
+[data-look="flat"] .closeTip {
+  clip-path: none !important;
+}
+[data-look="flat"] .dealBadge {
+  border-radius: 3px;
+}
+[data-look="flat"] :is(.coin i, .flyCoin, .bigCoin) {
   border-color: #a9650f;
   background: linear-gradient(115deg, var(--coin) 58%, #e59b13 59%);
 }

@@ -769,28 +769,34 @@ test(
     c.send({ type: "join", name: "C", code });
     await c.until(size(3));
 
-    // The host leaves: seats move up and B is in charge.
-    a.send({ type: "leave" });
-    await a.until(left);
-    const after = await guest.until((m) => m.people?.[0].name === "B");
-    assert.deepEqual([after.seat, after.host], [0, 0]);
-    c.send({ type: "ready", ready: true });
-    await guest.until((m) => m.people?.[1]?.ready);
-    guest.send({ type: "start" });
+    for (const x of [guest, c]) x.send({ type: "ready", ready: true });
+    await a.until((m) => m.people?.filter((p) => p.ready).length === 2);
+    a.send({ type: "start" });
     const { game } = await c.until((m) => m.game);
-    assert.equal(game.players[0].piece, 7);
+    assert.equal(game.players[1].piece, 7);
+    assert.equal(game.phase, "order");
     c.send({ type: "again" });
     await c.until(failed);
-    guest.send({ type: "leave" });
-    const alone = await c.until((m) => m.game?.players[0].bot);
-    assert.equal(alone.host, 1);
 
-    // The bot goes on by itself, the last person closes the table.
-    await c.until((m) => m.rolling || m.game?.lastRoll);
-    c.send({ type: "leave" });
-    await c.until(left);
+    // A guest leaves: a bot plays on for them.
+    guest.send({ type: "leave" });
+    await guest.until(left);
+    const on = await c.until((m) => m.game?.players[1].bot);
+    assert.equal(on.host, 0);
+    // The host leaves: the table is gone for everybody.
+    a.send({ type: "leave" });
+    await a.until(left);
+    assert.match((await c.until(left)).message, /Хозяин закрыл стол/);
     c.send({ type: "join", name: "C", code });
     assert.match((await c.until(failed)).message, /не найдена/);
+
+    // The same before the game.
+    a.send({ type: "create", name: "A" });
+    const next = await a.until((m) => m.type === "session");
+    c.send({ type: "join", name: "C", code: next.code });
+    await c.until(size(2));
+    a.send({ type: "leave" });
+    await c.until(left);
   },
 );
 test("A save survives the round trip at any moment and a broken one is refused", () => {
@@ -907,8 +913,16 @@ test(
     for (const x of [b, c]) x.send({ type: "ready", ready: true });
     await a.until((m) => m.people?.filter((p) => p.ready).length === 2);
     a.send({ type: "start" });
-    a.send({ type: "action", action: { type: "roll" } });
+    // Everybody throws for the first move, before that there is nothing to save.
+    for (const x of [a, b, c])
+      x.ws.on("message", (raw) => {
+        const { game: s, rolling, seat } = JSON.parse(raw);
+        if (s?.phase === "order" && !rolling && s.turn === seat)
+          x.send({ type: "action", action: { type: "roll" } });
+      });
     const { save, game } = await a.until((m) => m.save);
+    assert.deepEqual([game.phase, game.turn], ["roll", game.first]);
+    assert.equal(save.game.first, game.first);
     const seen = await b.until((m) => m.game?.revision === game.revision);
     assert.equal(seen.save, undefined);
     assert.ok(!ids.some((id) => JSON.stringify(save).includes(id)));
@@ -968,7 +982,7 @@ test(
     assert.deepEqual(on.game.assets, save.game.assets);
     a.send({ type: "leave" });
     await a.until((m) => m.type === "left");
-    assert.equal((await b.until((m) => m.host === 1)).seat, 1);
+    assert.ok((await b.until((m) => m.type === "left")).message);
   },
 );
 test("Counteroffer is atomic, cancel only by sender, stale response rejected", () => {

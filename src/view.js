@@ -119,7 +119,10 @@ export function boardCamera(el, renderer, camera) {
       height = el.clientHeight;
     if (!width || !height) return;
     canvas = { width, height, left: 0, top: 0 };
-    const app = el.closest?.(".app")?.getBoundingClientRect();
+    // The preview keeps to its own frame, the game board lies under the whole app.
+    const app =
+      !el.closest?.(".previewBoard") &&
+      el.closest?.(".app")?.getBoundingClientRect();
     if (app) {
       const area = el.getBoundingClientRect();
       canvas = {

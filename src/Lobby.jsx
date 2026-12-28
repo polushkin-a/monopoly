@@ -1,14 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import {
-  Check,
-  Copy,
-  Download,
-  FolderOpen,
-  Minus,
-  Plus,
-  X,
-} from "lucide-react";
-import { art, Picture, Piece, price } from "./Cards.jsx";
+import { Check, Copy, Download, Eye, FolderOpen, X } from "lucide-react";
+import { art, Picture, Piece, price, Stepper } from "./Cards.jsx";
 import { freePieces, maxPlayers } from "../shared/board.js";
 import { edition as look, editions } from "../shared/editions.js";
 import { alone, local, server } from "./link.js";
@@ -34,43 +26,39 @@ function Figurines({ of, value, taken = [], onPick }) {
     </div>
   );
 }
-function Stepper({ value, min, max, onChange, label }) {
+// A taste of the edition: four of its drawings and the way to the whole board.
+function Taste({ of, onPreview }) {
+  const { cells } = look(of);
   return (
-    <div className="stepper" role="group" aria-label={label}>
-      <button
-        type="button"
-        className="circle"
-        aria-label="Меньше"
-        disabled={value <= min}
-        onClick={() => onChange(value - 1)}
-      >
-        <Minus size={18} strokeWidth={3} />
-      </button>
-      <output>{value}</output>
-      <button
-        type="button"
-        className="circle"
-        aria-label="Больше"
-        disabled={value >= max}
-        onClick={() => onChange(value + 1)}
-      >
-        <Plus size={18} strokeWidth={3} />
-      </button>
-    </div>
+    <button type="button" className="taste" onClick={onPreview}>
+      <span className="tasteArts">
+        {[39, 24, 11, 5].map((i) => (
+          <span key={i} style={art(cells[i])}>
+            <Picture b={cells[i]} />
+          </span>
+        ))}
+      </span>
+      <span>
+        <Eye size={18} /> Посмотреть поле
+      </span>
+    </button>
   );
 }
-function EditionSelect({ value, onChange }) {
+function EditionSelect({ value, onChange, onPreview }) {
   return (
-    <label>
-      Поле
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        {Object.entries(editions).map(([k, v]) => (
-          <option key={k} value={k}>
-            {v.name}
-          </option>
-        ))}
-      </select>
-    </label>
+    <>
+      <label>
+        Поле
+        <select value={value} onChange={(e) => onChange(e.target.value)}>
+          {Object.entries(editions).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <Taste of={value} onPreview={onPreview} />
+    </>
   );
 }
 function Ticket({ b, title, children, onSubmit }) {
@@ -191,6 +179,7 @@ export function Home({
   send,
   edition,
   setEdition,
+  onPreview,
 }) {
   const [bots, setBots] = useState(3),
     [open, setOpen] = useState(false),
@@ -282,7 +271,13 @@ export function Home({
               onChange={setBots}
             />
           </div>
-          {local && <EditionSelect value={edition} onChange={setEdition} />}
+          {local && (
+            <EditionSelect
+              value={edition}
+              onChange={setEdition}
+              onPreview={onPreview}
+            />
+          )}
           <button className="primary" disabled={!connected && !server}>
             Начать сразу
           </button>
@@ -294,7 +289,11 @@ export function Home({
               title="Собрать свой стол"
               onSubmit={() => send({ type: "create", edition, open, ...hello })}
             >
-              <EditionSelect value={edition} onChange={setEdition} />
+              <EditionSelect
+                value={edition}
+                onChange={setEdition}
+                onPreview={onPreview}
+              />
               <label className="tick">
                 <input
                   type="checkbox"
@@ -474,7 +473,7 @@ function SavedSeat({ state, i, person, mine, send }) {
     </>
   );
 }
-export function Room({ state, connected, send, onLeave }) {
+export function Room({ state, connected, send, onLeave, onPreview }) {
   const seated = state.people.filter(Boolean),
     bots = state.bots ?? 0,
     host = state.host ?? 0,
@@ -610,6 +609,7 @@ export function Room({ state, connected, send, onLeave }) {
               <EditionSelect
                 value={state.edition}
                 onChange={(edition) => send({ type: "edition", edition })}
+                onPreview={onPreview}
               />
               {!old && !state.solo && (
                 <label className="tick">
@@ -625,9 +625,12 @@ export function Room({ state, connected, send, onLeave }) {
               )}
             </>
           ) : (
-            <p>
-              Поле: <b>{field}</b>
-            </p>
+            <>
+              <p>
+                Поле: <b>{field}</b>
+              </p>
+              <Taste of={state.edition} onPreview={onPreview} />
+            </>
           )}
         </section>
         <div className="go">
@@ -655,7 +658,12 @@ export function Room({ state, connected, send, onLeave }) {
               {me?.ready ? "Ещё не готов" : "Готов к игре"}
             </button>
           )}
-          <button onClick={onLeave}>Встать из-за стола</button>
+          <button
+            onClick={onLeave}
+            title={mine ? "Стол исчезнет у всех, кто за ним сидит" : undefined}
+          >
+            {mine ? "Закрыть стол" : "Встать из-за стола"}
+          </button>
         </div>
       </aside>
     </div>

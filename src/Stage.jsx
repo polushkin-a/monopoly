@@ -3,6 +3,7 @@ import {
   ArrowLeftRight,
   ArrowRight,
   Banknote,
+  ChevronDown,
   BellRing,
   Cake,
   Coins,
@@ -36,6 +37,7 @@ import { Coin, LotCard, MiniCard, Piece, price, art, Picture } from "./Cards.jsx
 // kind → icon, tone, motion, sound. Every event in events.js has a line here.
 export const effects = {
   turn: [ArrowRight, "calm", "slide", "turn"],
+  first: [Dices, "good", "spin", "turn"],
   double: [Dices, "good", "spin", "good"],
   start: [TrainFront, "good", "pop", "gain"],
   buy: [KeyRound, "good", "stamp", null],
@@ -114,7 +116,9 @@ const center = (selector) => {
   return [r.left + r.width / 2, r.top + r.height / 2];
 };
 const place = (seat, seatOfMe, card) =>
-  center(card && seat === seatOfMe ? ".hand" : '[data-seat="' + seat + '"]') ??
+  center(
+    card && seat === seatOfMe ? ".hand" : '[data-seat="' + seat + '"] .piece',
+  ) ??
   center('[data-seat="bank"]');
 // Coins and cards travel between the places where players see them: plates, hand, bank.
 export function Flight({ from, to, coins = 0, index, amount, me, g }) {
@@ -194,15 +198,32 @@ export function Flight({ from, to, coins = 0, index, amount, me, g }) {
     </div>
   );
 }
-// The amount jumps out of the plate it belongs to.
+// The amount jumps out of the plate it belongs to and stands beside it, so that the
+// balance can be read: to the right of the column, under or over the row of a phone.
 export function Amount({ player, amount }) {
   const [at, setAt] = useState(null);
-  useLayoutEffect(() => setAt(center('[data-seat="' + player + '"]')), []);
+  useLayoutEffect(() => {
+    const r = document
+      .querySelector('[data-seat="' + player + '"]')
+      ?.getBoundingClientRect();
+    if (!r) return;
+    const middle = (r.left + r.right) / 2;
+    setAt(
+      innerWidth > 820
+        ? { left: r.right + 12, top: (r.top + r.bottom) / 2, side: "right" }
+        : {
+            left: Math.max(48, Math.min(innerWidth - 48, middle)),
+            top: r.top < innerHeight / 2 ? r.bottom + 20 : r.top - 20,
+          },
+    );
+  }, []);
   if (!at) return null;
+  const { side, ...style } = at;
   return (
     <span
       className={"amount " + (amount > 0 ? "plus" : "minus")}
-      style={{ left: at[0], top: at[1] }}
+      data-side={side}
+      style={style}
     >
       {amount > 0 ? "+" : "−"}
       {price(Math.abs(amount))}
@@ -242,7 +263,33 @@ export function Gavel({ strike, sold }) {
     </svg>
   );
 }
-export function Auction({ g, seat, act }) {
+// Everybody's throw for the first move.
+export function Lots({ g, seat }) {
+  const { among, rolls } = g.order,
+    done = g.phase !== "order";
+  return (
+    <ul className="lots" aria-label="Кто ходит первым">
+      {g.players.map((p) => (
+        <li
+          key={p.id}
+          style={{ "--pc": p.color }}
+          className={
+            (done ? g.first === p.id : g.turn === p.id)
+              ? "now"
+              : among.includes(p.id) && !done
+                ? ""
+                : "passed"
+          }
+        >
+          <Piece id={p.piece} of={g.edition} />
+          <span>{p.id === seat ? "Вы" : p.name}</span>
+          <b>{rolls[p.id] ?? "–"}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+export function Auction({ g, seat, act, onFold }) {
   const a = g.auction,
     b = cellsOf(g)[a.index],
     me = g.players[seat],
@@ -255,6 +302,9 @@ export function Auction({ g, seat, act }) {
   const valid = Number.isSafeInteger(bid) && bid > a.bid && bid <= top;
   return (
     <section className="auctionStage" aria-label={"Аукцион: " + b.name}>
+      <button className="fold" onClick={onFold}>
+        <ChevronDown size={18} /> Свернуть
+      </button>
       <div className="lotOnSale">
         <MiniCard g={g} i={a.index} />
       </div>
@@ -266,6 +316,7 @@ export function Auction({ g, seat, act }) {
         <p className="lead">
           {lead ? "Лидирует " + lead.name : "Ставок ещё нет"}
         </p>
+        <p className="aside">Обычная цена {price(b.price)}</p>
       </div>
       <ul className="bidders">
         {g.players

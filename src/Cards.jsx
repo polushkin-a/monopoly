@@ -4,10 +4,12 @@ import {
   Building2,
   Check,
   Gift,
+  Handshake,
   Home,
   Layers,
   LockKeyhole,
   Mail,
+  Minus,
   Plus,
   Ticket,
   TrainFront,
@@ -25,11 +27,15 @@ import {
 import { cellsOf, edition } from "../shared/editions.js";
 import { file } from "./link.js";
 import { rent } from "../shared/engine.js";
+import { completed } from "./hints.js";
 
 export const price = (n) => new Intl.NumberFormat("ru-RU").format(n);
 const purchaseUnits = { one: "монету", few: "монеты", many: "монет" };
 const purchasePrice = (n) =>
-  "Куплено за " + price(n) + " " + purchaseUnits[new Intl.PluralRules("ru").select(n)];
+  "Куплено за " +
+  price(n) +
+  " " +
+  purchaseUnits[new Intl.PluralRules("ru").select(n)];
 export function Coin({ n }) {
   return (
     <span className="coin">
@@ -106,8 +112,20 @@ const holdings = (g, id) =>
   g.assets
     .flatMap((a, i) => (a?.owner === id ? [i] : []))
     .sort((a, b) => (board[a].group ?? 9) - (board[b].group ?? 9) || a - b);
-export function Player({ g, p, active, me, onClick, disabled, delay, note }) {
+// deal: "in" when this player has offered a deal, "out" when they think about one.
+export function Player({
+  g,
+  p,
+  active,
+  me,
+  onClick,
+  disabled,
+  delay,
+  note,
+  deal,
+}) {
   const cards = holdings(g, p.id),
+    out = p.resigned ? "Вне игры" : "Банкрот",
     cells = cellsOf(g);
   return (
     <button
@@ -124,17 +142,25 @@ export function Player({ g, p, active, me, onClick, disabled, delay, note }) {
       style={{ "--pc": p.color }}
       title={
         p.bankrupt
-          ? "Банкрот"
+          ? out
           : me
             ? "Открыть инвентарь"
-            : p.name + ": предложить сделку"
+            : deal
+              ? p.name + ": открыть сделку"
+              : p.name + ": предложить сделку"
       }
     >
+      {deal && (
+        <span className={"dealBadge " + deal}>
+          <Handshake size={16} aria-hidden="true" />
+          {deal === "in" ? "Предлагает сделку" : "Думает над сделкой"}
+        </span>
+      )}
       <Piece id={p.piece} of={g.edition} />
       <span className="who">
         <b>{p.name}</b>
         <span className="purse">
-          {p.bankrupt ? "Банкрот" : <Cash value={p.cash} delay={delay} />}
+          {p.bankrupt ? out : <Cash value={p.cash} delay={delay} />}
           {p.passes.length > 0 && (
             <Ticket
               size={18}
@@ -384,29 +410,68 @@ function stampStyle(room, index, owner) {
 function OwnerStamp({ name, style, fresh, onStamp }) {
   const letters = Array.from(name.toUpperCase());
   const split = Math.ceil(letters.length / 2);
-  const lines = letters.length > 11
-    ? [letters.slice(0, split), letters.slice(split)]
-    : [letters];
+  const lines =
+    letters.length > 11
+      ? [letters.slice(0, split), letters.slice(split)]
+      : [letters];
   return (
-    <span className="ownerStamp" style={style} data-fresh={fresh || undefined} aria-hidden="true">
-      <svg viewBox="0 0 220 84" className="ownerInk"
-        onAnimationStart={fresh ? onStamp : undefined}>
-        <rect x="4" y="4" width="212" height="76" rx="8"
-          fill="none" stroke="currentColor" strokeWidth="5" />
-        <rect x="10" y="10" width="200" height="64" rx="4"
-          fill="none" stroke="currentColor" strokeWidth="1.8" />
+    <span
+      className="ownerStamp"
+      style={style}
+      data-fresh={fresh || undefined}
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 220 84"
+        className="ownerInk"
+        onAnimationStart={fresh ? onStamp : undefined}
+      >
+        <rect
+          x="4"
+          y="4"
+          width="212"
+          height="76"
+          rx="8"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="5"
+        />
+        <rect
+          x="10"
+          y="10"
+          width="200"
+          height="64"
+          rx="4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+        />
         <g fill="currentColor" textAnchor="middle" fontWeight="1000">
-          <text x="110" y="30" fontSize="16" letterSpacing="2">ВЛАДЕЛЕЦ</text>
+          <text x="110" y="30" fontSize="16" letterSpacing="2">
+            ВЛАДЕЛЕЦ
+          </text>
           <path d="M31 14l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1zM189 14l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" />
           {lines.map((line, i) => (
-            <text key={i} x="110" y={lines.length === 1 ? 63 : 49 + 19*i}
+            <text
+              key={i}
+              x="110"
+              y={lines.length === 1 ? 63 : 49 + 19 * i}
               fontSize={lines.length === 1 ? 32 : 20}
-              textLength={line.length >= (lines.length === 1 ? 6 : 9) ? 180 : undefined}
-              lengthAdjust="spacingAndGlyphs">{line.join("").trim()}</text>
+              textLength={
+                line.length >= (lines.length === 1 ? 6 : 9) ? 180 : undefined
+              }
+              lengthAdjust="spacingAndGlyphs"
+            >
+              {line.join("").trim()}
+            </text>
           ))}
         </g>
       </svg>
-      {fresh && <span className="stampTool"><i /></span>}
+      {fresh && (
+        <span className="stampTool">
+          <i />
+        </span>
+      )}
     </span>
   );
 }
@@ -418,10 +483,14 @@ export function LotCard({ g, b, room, seat, visitor, event, close, onStamp }) {
     a = g.assets[b.i],
     owner = g.players[a?.owner],
     purchased = !!event?.deal && event.player === owner?.id,
-    verdict = event && !event.deal && owner && owner.id !== visitor?.id;
+    verdict = event && !event.deal && owner && owner.id !== visitor?.id,
+    // The whole district in one hand: the rent of a vacant lot is doubled.
+    full =
+      !!owner &&
+      !!colorGroups[b.group]?.every((j) => g.assets[j].owner === owner.id);
   const rows = b.rent
     ? ["Аренда", "1 дом", "2 дома", "3 дома", "4 дома", "Отель"].map((l, k) => [
-        l,
+        k === 0 && full && !a.buildings ? "Аренда ×2" : l,
         k === 0 && owner && !a.buildings
           ? rent(g, b.i) || b.rent[0]
           : b.rent[k],
@@ -452,17 +521,29 @@ export function LotCard({ g, b, room, seat, visitor, event, close, onStamp }) {
         {b.price && (
           <span className="ownerSlot">
             {owner && (
-              <span className="ownerTag" style={{ "--pc": owner.color }} title={owner.name}>
+              <span
+                className="ownerTag"
+                style={{ "--pc": owner.color }}
+                title={owner.name}
+              >
                 {owner.id === seat ? "Ваш" : owner.name}
               </span>
             )}
           </span>
         )}
       </Band>
-      <Picture b={cells[event?.shows] ?? b} file={event?.art} scene={event?.scene} />
+      <Picture
+        b={cells[event?.shows] ?? b}
+        file={event?.art}
+        scene={event?.scene}
+      />
       {owner && event?.kind !== "lot" && (
-        <OwnerStamp name={owner.name} style={stampStyle(room, b.i, owner.id)}
-          fresh={purchased} onStamp={onStamp} />
+        <OwnerStamp
+          name={owner.name}
+          style={stampStyle(room, b.i, owner.id)}
+          fresh={purchased}
+          onStamp={onStamp}
+        />
       )}
       {close && (
         <button
@@ -477,10 +558,17 @@ export function LotCard({ g, b, room, seat, visitor, event, close, onStamp }) {
         <h2>{event && !b.price ? event.title : b.name}</h2>
         {b.price ? (
           <>
-            <p className={verdict ? "sub verdict" + (a.mortgaged ? "" : " bad") : "sub"}
-              title={purchased ? event.deal : verdict ? event.body : undefined}>
-              {purchased ? purchasePrice(event.paid)
-                : verdict ? event.summary || event.body : b.set}
+            <p
+              className={
+                verdict ? "sub verdict" + (a.mortgaged ? "" : " bad") : "sub"
+              }
+              title={purchased ? event.deal : verdict ? event.body : undefined}
+            >
+              {purchased
+                ? purchasePrice(event.paid)
+                : verdict
+                  ? event.summary || event.body
+                  : b.set + (full ? ", собран" : "")}
             </p>
             <div className="rates">
               {rows.map(([label, amount], k) => (
@@ -599,14 +687,36 @@ export function buildHint(g, seat, i) {
 }
 
 // Everything the player owns, by set, with the actions that apply right now.
-export function Inventory({ g, seat, owned, act, selected, pick }) {
-  const me = g.players[seat],
-    { cells, districts, kinds } = edition(g.edition);
-  const sets = [
+// Districts, stations and services of which the player has at least one lot.
+const setsOf = (g, owned) => {
+  const { districts, kinds } = edition(g.edition);
+  return [
     ...colorGroups.map((list, k) => [districts[k].name, list]),
     [kinds.station.many, [5, 15, 25, 35]],
     [kinds.utility.many, [12, 28]],
   ].filter(([, list]) => list.some((i) => owned.includes(i)));
+};
+// The place of a lot that is still missing, and who has it.
+function Slot({ g, i, seat }) {
+  const b = cellsOf(g)[i],
+    owner = g.players[g.assets[i].owner];
+  return (
+    <div className="slot" style={art(b)}>
+      <b>{b.name}</b>
+      <small>
+        {!owner
+          ? "Свободен"
+          : owner.id === seat
+            ? "У вас"
+            : "У игрока " + owner.name}
+      </small>
+    </div>
+  );
+}
+export function Inventory({ g, seat, owned, act, selected, pick }) {
+  const me = g.players[seat],
+    cells = cellsOf(g),
+    sets = setsOf(g, owned);
   const houses = owned.reduce(
     (n, i) => n + (g.assets[i].buildings % 5 ? g.assets[i].buildings : 0),
     0,
@@ -667,16 +777,7 @@ export function Inventory({ g, seat, owned, act, selected, pick }) {
                 const b = cells[i],
                   a = g.assets[i];
                 if (!owned.includes(i))
-                  return (
-                    <div className="slot" key={i} style={art(b)}>
-                      <b>{b.name}</b>
-                      <small>
-                        {a.owner == null
-                          ? "Свободен"
-                          : "У игрока " + g.players[a.owner].name}
-                      </small>
-                    </div>
-                  );
+                  return <Slot key={i} g={g} i={i} seat={seat} />;
                 return (
                   <div
                     className={"owned " + (selected === i ? "chosen" : "")}
@@ -754,9 +855,61 @@ export function summary(
     });
   return { fee, theirFee, after, theirAfter, error };
 }
+// What changes hands, in one glance: lots, coins and jail passes.
+export function Goods({ g, lots, cash, passes }) {
+  const cells = cellsOf(g);
+  return (
+    <ul className="goods">
+      {lots.map((i) => (
+        <li key={i} style={art(cells[i])}>
+          <i className="swatchDot" />
+          {cells[i].name}
+        </li>
+      ))}
+      {cash > 0 && (
+        <li>
+          <Coin n={cash} />
+        </li>
+      )}
+      {passes > 0 && (
+        <li>
+          <Ticket size={17} aria-hidden="true" />
+          Выход из тюрьмы{passes > 1 ? " ×" + passes : ""}
+        </li>
+      )}
+      {!lots.length && !cash && !passes && <li className="none">Ничего</li>}
+    </ul>
+  );
+}
+export function Stepper({ value, min, max, onChange, label }) {
+  return (
+    <div className="stepper" role="group" aria-label={label}>
+      <button
+        type="button"
+        className="circle"
+        aria-label="Меньше"
+        disabled={value <= min}
+        onClick={() => onChange(value - 1)}
+      >
+        <Minus size={18} strokeWidth={3} />
+      </button>
+      <output>{value}</output>
+      <button
+        type="button"
+        className="circle"
+        aria-label="Больше"
+        disabled={value >= max}
+        onClick={() => onChange(value + 1)}
+      >
+        <Plus size={18} strokeWidth={3} />
+      </button>
+    </div>
+  );
+}
 function Column({
   g,
   id,
+  seat,
   chosen,
   set,
   cash,
@@ -777,71 +930,168 @@ function Column({
       <div className="sideHead">
         <Piece id={p.piece} of={g.edition} />
         <div>
-          <b>{p.name}</b>
-          <small>
-            {heading}: {chosen.length}
-            {readOnly ? "" : " из " + assets.length}
-          </small>
+          <b>{heading}</b>
+          <small>{p.name}</small>
         </div>
-        <Coin n={p.cash} />
+        <span className="has">
+          <small>На счету</small>
+          <Coin n={p.cash} />
+        </span>
       </div>
-      <div className="deck">
-        {assets.map((i) => (
-          <MiniCard
-            key={i}
-            g={g}
-            i={i}
-            chosen={chosen.includes(i)}
-            onPick={readOnly ? null : pick}
-          />
-        ))}
-        {!assets.length && (
-          <div className="empty">
-            {readOnly ? "Без участков" : "Пока нет участков"}
+      <div className="stakes">
+        {(!readOnly || cash > 0) && (
+          <div className="stake" data-on={cash > 0 || undefined}>
+            <i className="bigCoin" aria-hidden="true" />
+            <b>Монеты</b>
+            {readOnly ? (
+              <strong>{price(cash)}</strong>
+            ) : (
+              <>
+                <input
+                  aria-label={heading + ", монеты"}
+                  type="number"
+                  inputMode="numeric"
+                  step="1"
+                  min="0"
+                  max={p.cash}
+                  value={cash === 0 ? "" : cash}
+                  placeholder="0"
+                  onChange={(e) => change(Number(e.target.value))}
+                />
+                <span className="quick">
+                  {[10, 50, 100].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      disabled={cash + n > p.cash}
+                      onClick={() => change(cash + n)}
+                    >
+                      +{n}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    disabled={!cash}
+                    onClick={() => change(0)}
+                  >
+                    Убрать
+                  </button>
+                </span>
+              </>
+            )}
+          </div>
+        )}
+        {(!readOnly || passes > 0) && (
+          <div className="stake" data-on={passes > 0 || undefined}>
+            <span className="passIcon" aria-hidden="true">
+              <Ticket size={22} />
+            </span>
+            <b>
+              Карта выхода из тюрьмы
+              {!readOnly && (
+                <small>
+                  {p.passes.length
+                    ? "Есть: " + p.passes.length
+                    : "Таких карт нет"}
+                </small>
+              )}
+            </b>
+            {readOnly ? (
+              <strong>×{passes}</strong>
+            ) : (
+              p.passes.length > 0 && (
+                <Stepper
+                  label={heading + ", карты выхода"}
+                  value={passes}
+                  min={0}
+                  max={p.passes.length}
+                  onChange={setPasses}
+                />
+              )
+            )}
           </div>
         )}
       </div>
+      {(!readOnly || assets.length > 0) && (
+        <h4>
+          Участки
+          {!readOnly && assets.length > 0 && (
+            <small>
+              Выбрано {chosen.length} из {assets.length}
+            </small>
+          )}
+        </h4>
+      )}
+      {readOnly && assets.length > 0 && (
+        <div className="deck">
+          {assets.map((i) => (
+            <MiniCard key={i} g={g} i={i} chosen />
+          ))}
+        </div>
+      )}
+      {!readOnly && (
+        <div className="tradeSets">
+          {setsOf(g, assets).map(([name, list]) => {
+            const has = (who) =>
+                list.filter((i) => g.assets[i].owner === who).length,
+              own = has(id);
+            return (
+              <section className="tradeSet" key={name}>
+                <h5 style={art(cellsOf(g)[list[0]])}>
+                  <i className="swatchDot" />
+                  {name}
+                  <small>
+                    {own === list.length
+                      ? "Собран"
+                      : own + " из " + list.length}
+                    {id !== seat && has(seat) > 0 && ", у вас " + has(seat)}
+                  </small>
+                </h5>
+                <div className="tradeCards">
+                  {list.map((i) =>
+                    g.assets[i].owner === id ? (
+                      <MiniCard
+                        key={i}
+                        g={g}
+                        i={i}
+                        chosen={chosen.includes(i)}
+                        onPick={pick}
+                      />
+                    ) : (
+                      <Slot key={i} g={g} i={i} seat={seat} />
+                    ),
+                  )}
+                </div>
+              </section>
+            );
+          })}
+          {!assets.length && <div className="empty">Пока нет участков</div>}
+        </div>
+      )}
       <div className="funds">
-        {readOnly ? (
-          <span>
-            Монеты: {cash}
-            {passes > 0 && ", карты выхода: " + passes}
-          </span>
-        ) : (
-          <label>
-            Монеты
-            <input
-              aria-label={heading + ", монеты"}
-              type="number"
-              step="1"
-              min="0"
-              max={p.cash}
-              value={cash === 0 ? "" : cash}
-              placeholder="0"
-              onChange={(e) => change(Number(e.target.value))}
-            />
-          </label>
-        )}
-        {!readOnly && p.passes.length > 0 && (
-          <label>
-            Карты выхода
-            <select
-              aria-label={heading + ", карты выхода"}
-              value={passes}
-              onChange={(e) => setPasses(Number(e.target.value))}
-            >
-              {[0, ...p.passes].map((_, n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-        )}
-        {fee > 0 && <small>Комиссия за залоги −{fee}</small>}
         <span className={after < 0 ? "negative" : ""}>
-          После сделки <Coin n={after} />
+          После сделки на счету <Coin n={after} />
         </span>
+        {fee > 0 && <small>Комиссия за участки в залоге −{fee}</small>}
       </div>
     </section>
+  );
+}
+// Which districts a deal completes, and for whom.
+function Outcome({ g, seat, to, give, take }) {
+  const mine = completed(g, seat, take, give),
+    theirs = completed(g, to, give, take);
+  return (
+    <>
+      {mine.length > 0 && (
+        <p className="outcome good">Вы соберёте квартал: {mine.join(", ")}.</p>
+      )}
+      {theirs.length > 0 && (
+        <p className="outcome bad">
+          {g.players[to].name} соберёт квартал: {theirs.join(", ")}.
+        </p>
+      )}
+    </>
   );
 }
 
@@ -873,7 +1123,6 @@ export function Trade({ g, seat, draft, permitted, onSend, openOffers }) {
     givePasses,
     takePasses,
   );
-  const cells = cellsOf(g);
   const clear = () => {
     setTake([]);
     setGive([]);
@@ -923,6 +1172,7 @@ export function Trade({ g, seat, draft, permitted, onSend, openOffers }) {
         <Column
           g={table}
           id={seat}
+          seat={seat}
           chosen={give}
           set={setGive}
           cash={cash}
@@ -931,12 +1181,13 @@ export function Trade({ g, seat, draft, permitted, onSend, openOffers }) {
           setPasses={setGivePasses}
           after={calc.after}
           fee={calc.fee}
-          heading="Отдаёте"
+          heading="Вы отдаёте"
         />
         <Column
           key={to}
           g={table}
           id={to}
+          seat={seat}
           chosen={take}
           set={setTake}
           cash={request}
@@ -945,30 +1196,20 @@ export function Trade({ g, seat, draft, permitted, onSend, openOffers }) {
           setPasses={setTakePasses}
           after={calc.theirAfter}
           fee={calc.theirFee}
-          heading="Получаете"
+          heading="Вы получаете"
         />
       </div>
       <div className="dealFooter">
         <div aria-live="polite">
           {error || (
             <>
-              <b>Отдаёте</b>{" "}
-              {give
-                .map((i) => cells[i].name)
-                .concat(
-                  cash ? [price(cash) + " мон."] : [],
-                  givePasses ? ["карты выхода: " + givePasses] : [],
-                )
-                .join(", ") || "—"}
-              <br />
-              <b>Получаете</b>{" "}
-              {take
-                .map((i) => cells[i].name)
-                .concat(
-                  request ? [price(request) + " мон."] : [],
-                  takePasses ? ["карты выхода: " + takePasses] : [],
-                )
-                .join(", ") || "—"}
+              <div className="terms">
+                <b>Отдаёте</b>
+                <Goods g={g} lots={give} cash={cash} passes={givePasses} />
+                <b>Получаете</b>
+                <Goods g={g} lots={take} cash={request} passes={takePasses} />
+              </div>
+              <Outcome g={table} {...{ seat, to, give, take }} />
             </>
           )}
           {!example &&
@@ -1060,7 +1301,12 @@ export function Offers({ g, seat, offers, act, counter, permitted }) {
         );
         return (
           <article className="proposal" key={o.id}>
-            <h3>{sent ? "Ожидает ответа" : "Входящее предложение"}</h3>
+            <h3>
+              {sent
+                ? "Ждём ответа: " + g.players[o.to].name
+                : g.players[o.from].name + " предлагает сделку"}
+            </h3>
+            <Outcome g={g} seat={seat} to={d.to} give={d.give} take={d.take} />
             <div className="exchange">
               <Column
                 readOnly
@@ -1071,7 +1317,7 @@ export function Offers({ g, seat, offers, act, counter, permitted }) {
                 passes={d.givePasses}
                 after={c.after}
                 fee={c.fee}
-                heading="Отдаёте"
+                heading="Вы отдаёте"
               />
               <Column
                 readOnly
@@ -1082,7 +1328,7 @@ export function Offers({ g, seat, offers, act, counter, permitted }) {
                 passes={d.takePasses}
                 after={c.theirAfter}
                 fee={c.theirFee}
-                heading="Получаете"
+                heading="Вы получаете"
               />
             </div>
             <div className="row">
@@ -1100,7 +1346,7 @@ export function Offers({ g, seat, offers, act, counter, permitted }) {
                     Принять
                   </button>
                   <button onClick={() => counter({ ...d, replyTo: o.id })}>
-                    Встречное
+                    Изменить условия
                   </button>
                   <button onClick={() => act("reject", { id: o.id })}>
                     Отклонить

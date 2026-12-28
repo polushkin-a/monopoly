@@ -302,6 +302,31 @@ function portraitMap({ color, art }) {
   map.addEventListener("dispose", () => { image.onload = null; });
   return map;
 }
+// A lot in pledge: its tile goes dark under a ribbon that can be read from afar.
+function pledgeMap(side) {
+  const c = document.createElement("canvas"),
+    [w, h] = side ? [650, 360] : [360, 650];
+  c.width = w;
+  c.height = h;
+  const q = c.getContext("2d");
+  q.fillStyle = "rgba(24, 28, 48, .58)";
+  q.fillRect(0, 0, w, h);
+  q.translate(w / 2, h / 2);
+  q.rotate(-0.3);
+  q.fillStyle = "#c8402f";
+  q.fillRect(-w, -52, 2 * w, 104);
+  q.fillStyle = "#fffdf1";
+  q.fillRect(-w, -44, 2 * w, 4);
+  q.fillRect(-w, 40, 2 * w, 4);
+  q.font = '1000 74px "Nunito Variable",Arial';
+  q.textAlign = "center";
+  q.textBaseline = "middle";
+  q.fillText("Залог", 0, 3);
+  const map = new T.CanvasTexture(c);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 16;
+  return map;
+}
 // Where the drawing or the model of a corner stands and how large it is.
 const stands = {
   0: [0, 0.2, 1.2],
@@ -355,7 +380,15 @@ function buildBoard(scene, { cells: plan, pieces }) {
     const out = -deep / 2;
     const stripe = box(flag, 0, 0.03, out, 1.1, 0.11, 0.17, "#fff", 0.015);
     box(flag, 0, 0.019, out, narrow, 0.06, 0.215, "#fffdf1", 0.01);
-    const lien = box(flag, -0.27, 0.09, out, 0.24, 0.05, 0.1, "#403647");
+    const pledge = new T.Mesh(
+      new T.PlaneGeometry(w, d),
+      new T.MeshBasicMaterial({ transparent: true, depthWrite: false }),
+    );
+    pledge.userData.side = side % 2;
+    pledge.rotation.x = -Math.PI / 2;
+    pledge.position.y = 0.086;
+    pledge.visible = false;
+    group.add(pledge);
     // Keep the portrait upright as the board rotates.
     const seal = new T.Sprite(
       new T.SpriteMaterial({ depthWrite: false, transparent: true }),
@@ -365,10 +398,21 @@ function buildBoard(scene, { cells: plan, pieces }) {
     flag.add(seal);
     const lot = cluster(group, u, 0.098, v, houseScale);
     if (side % 2) lot.rotation.y = Math.PI / 2;
-    lots.push({ i, flag, stripe, lien, seal, lot, level: -1 });
+    lots.push({ i, flag, stripe, pledge, seal, lot, level: -1 });
   }
+  // Once more when the font has come.
+  function letter() {
+    const maps = [pledgeMap(false), pledgeMap(true)];
+    for (const { pledge } of lots) {
+      pledge.material.map?.dispose();
+      pledge.material.map = maps[pledge.userData.side];
+      pledge.material.needsUpdate = true;
+    }
+  }
+  letter();
   return {
     tiles,
+    letter,
     dispose() {
       for (const l of lots) l.seal.material.map = null;
       for (const map of portraits.values()) map.dispose();
@@ -409,9 +453,9 @@ function buildBoard(scene, { cells: plan, pieces }) {
       for (const l of lots) {
         const a = g.assets[l.i];
         l.flag.visible = a.owner !== null;
+        l.pledge.visible = a.mortgaged;
         if (l.flag.visible) {
           l.stripe.material.color.set(g.players[a.owner].color);
-          l.lien.visible = a.mortgaged;
           const owner = g.players[a.owner];
           const id = owner.piece ?? owner.id;
           if (!portraits.has(id)) portraits.set(id, portraitMap(pieces[id]));
@@ -518,7 +562,10 @@ export default function Board({
     };
     (async () => {
       await document.fonts.load('900 42px "Nunito Variable"', "Пасека");
-      if (!disposed) table.tiles.forEach(redraw);
+      if (!disposed) {
+        table.tiles.forEach(redraw);
+        table.letter();
+      }
       // The board is playable from the start, drawings come as they load.
       for (const o of table.tiles) {
         const b = cells[o.userData.index];
@@ -877,6 +924,7 @@ export default function Board({
           return (
             <button
               key={b.i}
+              className={game.assets[b.i]?.mortgaged ? "pledged" : undefined}
               style={{
                 gridColumn: 6 + flatStep(x),
                 gridRow: 6 + flatStep(z),

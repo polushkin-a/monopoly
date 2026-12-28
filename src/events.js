@@ -156,6 +156,18 @@ export function changes(prev, g, seat, now = 0, reduced = false) {
   const who = prev.turn,
     actor = g.players[who];
   const rolled = g.lastRoll !== prev.lastRoll;
+  if (prev.phase === "order" && rolled) {
+    if (g.phase !== "order")
+      add(
+        "first",
+        g.turn === seat ? "Вы ходите первым" : "Первым ходит " + g.players[g.turn].name,
+        "Выпало " + g.order.rolls[g.turn],
+        g.turn,
+      );
+    else if (g.order.among.length < prev.order.among.length || !g.order.rolls[who])
+      add("first", "Поровну", "Бросают ещё раз", who);
+    return { events, route: null, cash: [] };
+  }
   // Paying bail may land the player on a new debt in the same action.
   const debtPaid =
     prev.debt &&
@@ -255,8 +267,10 @@ export function changes(prev, g, seat, now = 0, reduced = false) {
   if (failed)
     add(
       "bankrupt",
-      "Банкротство",
-      "Имущество передано кредитору или банку",
+      failed.resigned ? failed.name + " сдаётся" : "Банкротство",
+      failed.resigned && prev.debt?.player !== failed.id
+        ? "Участки снова свободны"
+        : "Имущество передано кредитору или банку",
       failed.id,
     );
   if (prev.auction) {
@@ -371,8 +385,17 @@ export function changes(prev, g, seat, now = 0, reduced = false) {
         { player: o.from, lots: o.take, cash: o.request, passes: o.takePasses },
         { player: o.to, lots: o.give, cash: o.cash, passes: o.givePasses },
       ];
-  } else if (missing.length && !failed)
-    add("closed", "Предложение закрыто", "Сделка не состоялась", seat);
+  } else if (missing.length && !failed) {
+    // The journal names the one who has said no.
+    const [, how, name] =
+      g.log[0]?.match(/^(Сделка (?:отклонена|отозвана)): (.*)$/) ?? [];
+    add(
+      "closed",
+      how ?? "Предложение закрыто",
+      name ?? "Условия изменились",
+      seat,
+    );
+  }
   if (g.phase === "finished" && g.winner != null)
     events.push({
       kind: "win",

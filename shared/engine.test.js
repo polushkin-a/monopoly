@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createGame, apply, rent, botAction } from "./engine.js";
+import { createGame, apply, rent, botAction, drawLots } from "./engine.js";
 import { board } from "./board.js";
 test("Поле содержит 40 клеток и 28 объектов", () => {
   assert.equal(board.length, 40);
@@ -141,4 +141,89 @@ test("Банкротство завершает игру двух игроков
   apply(s, 0, { type: "surrender" });
   assert.equal(s.phase, "finished");
   assert.equal(s.winner, 1);
+});
+test("Первый ход разыгрывают кубиками, равные бросают ещё раз", () => {
+  const s = drawLots(
+    createGame(["А", "Б", "В"], "city", [false, false, false]),
+  );
+  const roll = (id, a, b) =>
+    apply(s, id, { type: "roll" }, Math.random, [a, b]);
+  assert.throws(() => roll(1, 1, 1));
+  roll(0, 2, 2);
+  roll(1, 5, 5);
+  roll(2, 4, 6);
+  // У первого было меньше: он больше не бросает, дубль ничего не даёт.
+  assert.deepEqual([s.phase, s.turn, s.order.among], ["order", 1, [1, 2]]);
+  roll(1, 1, 1);
+  roll(2, 1, 2);
+  assert.deepEqual([s.phase, s.turn, s.first, s.doubles], ["roll", 2, 2, 0]);
+  assert.ok(s.players.every((p) => p.pos === 0 && p.cash === 1500));
+  // Раунд начинается с того, кто ходил первым.
+  for (const [id, round] of [
+    [2, 1],
+    [0, 1],
+    [1, 2],
+  ]) {
+    assert.equal(s.turn, id);
+    s.phase = "end";
+    apply(s, id, { type: "end" });
+    assert.equal(s.round, round);
+  }
+});
+test("Сдаться можно в любой момент: участки свободны, партия идёт дальше", () => {
+  const s = createGame(["А", "Б", "В"], "city", [false, false, false]);
+  Object.assign(s.assets[1], { owner: 1, buildings: 2 });
+  Object.assign(s.assets[5], { owner: 1, mortgaged: true });
+  s.players[1].passes = [14];
+  s.phase = "debt";
+  s.debt = { player: 0, amount: 100, recipient: [1, 2] };
+  apply(s, 1, { type: "resign" });
+  assert.deepEqual(s.assets[1], {
+    owner: null,
+    buildings: 0,
+    mortgaged: false,
+  });
+  assert.deepEqual(s.assets[5], {
+    owner: null,
+    buildings: 0,
+    mortgaged: false,
+  });
+  assert.deepEqual([s.players[1].cash, s.players[1].passes], [0, []]);
+  assert.deepEqual([s.debt.amount, s.debt.recipient], [50, [2]]);
+  assert.throws(() => apply(s, 1, { type: "resign" }));
+  apply(s, 0, { type: "settle" });
+  assert.equal(s.players[2].cash, 1550);
+  apply(s, 0, { type: "resign" });
+  assert.deepEqual([s.phase, s.winner], ["finished", 2]);
+});
+test("Сдавшийся должник отдаёт имущество кредитору, во время торгов сдаться нельзя", () => {
+  const s = createGame(["А", "Б", "В"], "city", [false, false, false]);
+  s.assets[1].owner = 0;
+  s.phase = "debt";
+  s.debt = { player: 0, amount: 100, recipient: 1 };
+  apply(s, 0, { type: "resign" });
+  assert.equal(s.assets[1].owner, 1);
+  assert.deepEqual([s.phase, s.turn], ["roll", 1]);
+  s.players[1].pos = 3;
+  s.phase = "buy";
+  apply(s, 1, { type: "auction" });
+  assert.throws(() => apply(s, 2, { type: "resign" }), /торги/);
+});
+test("Подсказка есть в любой момент партии и не содержит дыр", async () => {
+  const { advice, completed, stake } = await import("../src/hints.js");
+  for (const id of ["city", "coast", "world"]) {
+    const s = drawLots(createGame(undefined, id, [true, true, true, true]));
+    for (let n = 0; n < 900 && s.phase !== "finished"; n++) {
+      for (const p of s.players)
+        assert.doesNotMatch(advice(s, p.id), /undefined|null|NaN/);
+      const who = s.auction?.actor ?? s.turn;
+      apply(s, who, botAction(s, who));
+    }
+  }
+  const s = createGame(["А", "Б"], "city", [false, false]);
+  s.assets[1].owner = 0;
+  assert.match(stake(s, 0, 3), /последний участок/);
+  assert.match(stake(s, 1, 3), /у игрока А/);
+  assert.equal(completed(s, 0, [3]).length, 1);
+  assert.equal(completed(s, 0, [3], [1]).length, 0);
 });

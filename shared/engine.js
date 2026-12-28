@@ -55,6 +55,39 @@ export function createGame(
   };
   return dress(s, edition);
 }
+// Who goes first is thrown for: the highest sum, equal ones throw again.
+export function drawLots(s) {
+  const all = s.players.map((p) => p.id);
+  s.phase = "order";
+  s.turn = all[0];
+  s.order = { among: all, left: [...all], rolls: all.map(() => null) };
+  s.log = ["Бросаем кубики: кто ходит первым"];
+  return s;
+}
+function lotThrown(s, p, sum) {
+  const o = s.order;
+  o.rolls[p.id] = sum;
+  o.left.shift();
+  if (!o.left.length) {
+    const top = Math.max(...o.among.map((i) => o.rolls[i])),
+      best = o.among.filter((i) => o.rolls[i] === top);
+    if (best.length === 1) {
+      s.first = s.turn = best[0];
+      s.phase = "roll";
+      log(s, "Первым ходит " + active(s).name);
+      return;
+    }
+    for (const i of best) o.rolls[i] = null;
+    o.among = best;
+    o.left = [...best];
+    log(
+      s,
+      "Поровну. Бросают ещё раз: " +
+        best.map((i) => s.players[i].name).join(", "),
+    );
+  }
+  s.turn = o.left[0];
+}
 function assert(ok, msg = "Действие сейчас недоступно") {
   if (!ok) throw Error(msg);
 }
@@ -231,7 +264,7 @@ function next(s) {
   }
   do {
     s.turn = (s.turn + 1) % s.players.length;
-    if (s.turn === 0) s.round++;
+    if (s.turn === (s.first ?? 0)) s.round++;
   } while (s.players[s.turn].bankrupt);
   s.phase = "roll";
   log(s, "Ходит " + active(s).name);
@@ -303,7 +336,7 @@ export function apply(
   const { type } = action;
   if (type === "roll") {
     turn();
-    assert(s.phase === "roll");
+    assert(s.phase === "roll" || s.phase === "order");
     const d = physicalRoll ?? [
       1 + Math.floor(random() * 6),
       1 + Math.floor(random() * 6),
@@ -312,6 +345,11 @@ export function apply(
     s.lastRoll = s.revision + 1;
     const dbl = d[0] === d[1];
     log(s, p.name + " бросает " + d.join(" + "));
+    if (s.phase === "order") {
+      lotThrown(s, p, d[0] + d[1]);
+      s.revision++;
+      return s;
+    }
     if (p.jail) {
       p.jailTurns++;
       if (dbl) {
@@ -478,7 +516,26 @@ export function apply(
         " — " +
         cellsOf(s)[i].name,
     );
-  } else if (type === "settle" || type === "surrender") {
+  } else if (type === "resign" && s.debt?.player !== id) {
+    assert(s.phase !== "order", "Сначала решите, кто ходит первым");
+    assert(!s.auction, "Сначала закончите торги");
+    // Nobody is owed anything, so the lots are free again, without an auction.
+    for (const a of s.assets)
+      if (a?.owner === id)
+        Object.assign(a, { owner: null, buildings: 0, mortgaged: false });
+    Object.assign(p, { cash: 0, passes: [], bankrupt: true, resigned: true });
+    log(s, p.name + " сдаётся. Участки снова свободны");
+    if (s.players.filter((q) => !q.bankrupt).length < 2) {
+      s.debt = null;
+      next(s);
+    } else if (s.debt?.recipient === id) s.debt.recipient = null;
+    else if (Array.isArray(s.debt?.recipient)) {
+      const { amount, recipient } = s.debt,
+        rest = recipient.filter((q) => q !== id);
+      s.debt.amount = (amount / recipient.length) * rest.length;
+      s.debt.recipient = rest;
+    }
+  } else if (["settle", "surrender", "resign"].includes(type)) {
     assert(s.phase === "debt" && s.debt?.player === id);
     const d = s.debt;
     if (type === "settle") {
@@ -488,7 +545,7 @@ export function apply(
       log(s, p.name + " погашает долг");
     } else {
       assert(
-        liquidValue(s, id) < d.amount,
+        type === "resign" || liquidValue(s, id) < d.amount,
         "Сначала используйте доступные средства, застройку и залог",
       );
       // With no single creditor the bank sells the property.
@@ -509,7 +566,8 @@ export function apply(
       pay(s, d.recipient, p.cash);
       p.cash = 0;
       p.bankrupt = true;
-      log(s, p.name + " объявляет банкротство");
+      p.resigned = type === "resign";
+      log(s, p.name + (p.resigned ? " сдаётся" : " объявляет банкротство"));
     }
     s.debt = null;
     s.phase = "end";
@@ -618,7 +676,12 @@ export function apply(
       o.give.forEach((i) => (s.assets[i].owner = id));
       o.take.forEach((i) => (s.assets[i].owner = o.from));
       log(s, "Сделка между " + from.name + " и " + p.name + " завершена");
-    }
+    } else
+      log(
+        s,
+        (type === "cancel" ? "Сделка отозвана: " : "Сделка отклонена: ") +
+          p.name,
+      );
     o.status = type === "accept" ? "accepted" : "rejected";
   } else throw Error("Неизвестное действие");
   if (s.debt) s.phase = "debt";
@@ -742,6 +805,7 @@ export function botAction(s, id) {
       : { type: "pass" };
   }
   if (s.turn !== id) return null;
+  if (s.phase === "order") return { type: "roll" };
   if (s.phase === "debt") {
     if (p.cash >= s.debt.amount) return { type: "settle" };
     const houses = s.assets.reduce(

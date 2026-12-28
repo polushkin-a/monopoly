@@ -13,6 +13,12 @@ import {
   Dices,
   Download,
   ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  DoorClosed,
+  Flag,
+  Handshake,
+  Lightbulb,
   ScrollText,
   Palette,
   Backpack,
@@ -23,6 +29,7 @@ import Board from "./Board.jsx";
 import {
   Player,
   Bank,
+  Goods,
   Piece,
   Trade,
   Offers,
@@ -39,6 +46,7 @@ import {
   Auction,
   Burst,
   Flight,
+  Lots,
   Sold,
   Swapped,
   Victory,
@@ -46,6 +54,8 @@ import {
 } from "./Stage.jsx";
 import { Home, Room, download } from "./Lobby.jsx";
 import { changes, holds, reading, stepSounds } from "./events.js";
+import { advice } from "./hints.js";
+import Preview from "./Preview.jsx";
 import { loadModels } from "./figures.js";
 import { alone, local, openSocket, server } from "./link.js";
 import { play, unlockSound } from "./sound.js";
@@ -111,6 +121,23 @@ function Action({ name, icon: Icon, onClick }) {
     </button>
   );
 }
+// The offer on the table: who, what for what.
+function Incoming({ g, o, more }) {
+  return (
+    <span className="incomingDeal">
+      <b>
+        {g.players[o.from].name} предлагает сделку
+        {more > 0 && ", и ещё предложений: " + more}
+      </b>
+      <span className="terms">
+        <b>Отдаёте</b>
+        <Goods g={g} lots={o.take} cash={o.request} passes={o.takePasses} />
+        <b>Получаете</b>
+        <Goods g={g} lots={o.give} cash={o.cash} passes={o.givePasses} />
+      </span>
+    </span>
+  );
+}
 // An invitation looks like /?room=123456.
 const invitation = () =>
   typeof location === "undefined"
@@ -140,7 +167,12 @@ export function App({ initial = null, initialModal = "" }) {
     [modal, setModal] = useState(initialModal),
     [selected, setSelected] = useState(null),
     [error, setError] = useState(""),
-    [sound, setSound] = useState(() => saved("city-sound", true));
+    [sound, setSound] = useState(() => saved("city-sound", true)),
+    [tips, setTips] = useState(() => saved("city-tips", true)),
+    // The buttons of the turn or the auction are put aside to look at the board.
+    [folded, setFolded] = useState(false),
+    // The same for a deal that is being made up.
+    [tucked, setTucked] = useState(false);
   const [profile, setProfile] = useState(() =>
       saved("city-profile", { name: "", piece: 0 }),
     ),
@@ -541,12 +573,14 @@ export function App({ initial = null, initialModal = "" }) {
             setModal("");
           }
           if (before && before.waiting !== m.waiting) setModal("");
+          // The offer has gone out: the plate of the partner shows that it is there.
           if (
+            m.game?.revision !== before?.game?.revision &&
             m.game?.offers.some(
               (o) => o.from === m.seat && o.id === m.game.revision,
             )
           )
-            setModal("offers");
+            setModal("");
           // The last offer is answered or withdrawn: nothing is left to read there.
           const mine = (s) =>
             s?.game?.offers.some((o) => [o.from, o.to].includes(m.seat));
@@ -621,6 +655,8 @@ export function App({ initial = null, initialModal = "" }) {
   }, [theme]);
   useEffect(() => save("city-theme", look), [look]);
   useEffect(() => save("city-sound", sound), [sound]);
+  useEffect(() => save("city-tips", tips), [tips]);
+  useEffect(() => setTucked(false), [modal, draft]);
   useEffect(() => save("city-profile", profile), [profile]);
   const burst = show.queue[0];
   useEffect(() => {
@@ -653,10 +689,17 @@ export function App({ initial = null, initialModal = "" }) {
     ) || [];
   const incoming = offers.some((o) => o.to === seat);
 
+  const phase = g?.phase;
+  // A new decision comes to the middle of the table again.
+  useEffect(
+    () => setFolded(false),
+    [state?.code, g?.turn, phase, auction?.index],
+  );
   useEffect(() => {
     const close = (e) => {
       if (e.key === "Escape") {
-        setModal("");
+        // A deal put aside is not thrown away.
+        if (!document.querySelector(".backdrop[hidden]")) setModal("");
         setSelected(null);
       }
     };
@@ -669,7 +712,7 @@ export function App({ initial = null, initialModal = "" }) {
       g.players
         .filter((p) => p.id !== seat && !p.bankrupt)
         .sort((a, b) => area(g, b.id).length - area(g, a.id).length)[0]?.id;
-    setDraft({ to: other, ...lots });
+    setDraft({ to: other, ...lots, n: ++serial.current });
     setModal("trade");
   }
   const leave = () => send({ type: "leave" });
@@ -677,13 +720,20 @@ export function App({ initial = null, initialModal = "" }) {
   const backup = hosting && saves.find((s) => s.code === state?.code);
   // After the last turn the host gathers the same company again.
   const onward = () => (hosting ? send({ type: "again" }) : leave());
-  const phase = g?.phase;
   const isBuy = phase === "buy",
     isDebt = phase === "debt",
+    isLots = phase === "order",
+    toRoll = phase === "roll" || isLots,
     finished = phase === "finished";
   const lot = cells[auction?.index ?? current?.pos];
   const canTrade =
-    connected && g && !finished && !me.bankrupt && !rolling && !auction;
+    connected &&
+    g &&
+    !finished &&
+    !me.bankrupt &&
+    !rolling &&
+    !auction &&
+    !isLots;
   const actor = g?.players[auction?.actor ?? g?.turn];
   const walking = !!show.busy;
   const caption = rolling
@@ -694,39 +744,16 @@ export function App({ initial = null, initialModal = "" }) {
         : "Победитель: " + g.players[g.winner]?.name
       : auction
         ? "Идут торги"
-        : myTurn
-          ? "Ваш ход"
-          : actor
-            ? "Ходит " + actor.name
-            : "Загрузка…";
-  const hint =
-    !g || rolling || finished
-      ? null
-      : auction
-        ? auctionMine
-          ? "Сделайте ставку или спасуйте."
-          : "Ставит " + actor.name + "."
-        : !myTurn
-          ? null
-          : walking
-            ? "Фишка идёт по полю."
-            : isDebt
-              ? me.cash < g.debt.amount
-                ? "Не хватает " +
-                  price(g.debt.amount - me.cash) +
-                  ". Заложите участок или продайте дома."
-                : null
-              : isBuy
-                ? me.cash < lot.price
-                  ? "Не хватает " +
-                    money(lot.price - me.cash) +
-                    ". Можно открыть аукцион."
-                  : null
-                : phase === "end"
-                  ? g.doubles
-                    ? "Выпал дубль: бросайте ещё раз."
-                    : "Можно строить и меняться. Потом завершите ход."
-                  : null;
+        : isLots
+          ? myTurn
+            ? "Бросайте: кто ходит первым?"
+            : "Бросает " + actor.name
+          : myTurn
+            ? "Ваш ход"
+            : actor
+              ? "Ходит " + actor.name
+              : "Загрузка…";
+  const tip = g && !rolling && !walking ? advice(g, seat) : null;
   const actionType = isBuy
     ? "buy"
     : isDebt
@@ -759,23 +786,27 @@ export function App({ initial = null, initialModal = "" }) {
         !auction &&
         (!isBuy || me.cash >= lot.price) &&
         (!isDebt || me.cash >= g.debt.amount)));
-  const shownIndex =
-    selected ??
-    show.landing?.index ??
-    (isBuy && !walking && !rolling ? lot.i : null);
+  const turnsMine = (myTurn || finished) && !auction && !walking && !rolling,
+    // Only the buttons of the turn fold, a card opened on the board stays open.
+    foldable = turnsMine && !finished && !toRoll && selected == null,
+    low = foldable && folded;
+  const shownIndex = low
+    ? null
+    : (selected ??
+      show.landing?.index ??
+      (isBuy && !walking && !rolling ? lot.i : null));
   const shown = shownIndex == null ? null : cells[shownIndex],
     shownOwner = g?.assets[shownIndex]?.owner;
   // Under an opened card come the buttons of its lot. Those of the turn return with
   // them only when they are about the same thing.
   const lotButtons = selected != null && shownOwner != null && !me.bankrupt,
     turnButtons =
-      (myTurn || finished) &&
-      !auction &&
-      !walking &&
-      !rolling &&
+      turnsMine &&
       (selected == null || isDebt || (isBuy && selected === lot.i)),
     prompt = turnButtons
-      ? hint
+      ? toRoll || finished || low
+        ? null
+        : tip
       : lotButtons && shownOwner === seat
         ? buildHint(g, seat, selected)
         : null;
@@ -826,7 +857,11 @@ export function App({ initial = null, initialModal = "" }) {
             onClick={() => setModal("rules")}
           />
           {g && (
-            <button className="rooms" onClick={() => setModal("room")}>
+            <button
+              className="rooms"
+              aria-label="Партия"
+              onClick={() => setModal("room")}
+            >
               <Users size={20} />
               <span>Партия</span>
             </button>
@@ -863,6 +898,14 @@ export function App({ initial = null, initialModal = "" }) {
               )}
             </div>
           ))}
+      {!finished && me?.bankrupt && (
+        <div className="offline" role="status">
+          <span>Вы выбыли из игры. Партию можно досмотреть.</span>
+          <button onClick={() => setModal("room")}>
+            {hosting ? "Закрыть стол" : "Выйти в лобби"}
+          </button>
+        </div>
+      )}
       {!finished && me?.bot && !me.bankrupt && (
         <div className="offline" role="status">
           <span>За вас играет бот.</span>
@@ -894,9 +937,16 @@ export function App({ initial = null, initialModal = "" }) {
           setProfile={setProfile}
           invite={invite}
           send={send}
+          onPreview={() => setModal("preview")}
         />
       ) : !g ? (
-        <Room state={state} connected={connected} send={send} onLeave={leave} />
+        <Room
+          state={state}
+          connected={connected}
+          send={send}
+          onLeave={leave}
+          onPreview={() => setModal("preview")}
+        />
       ) : (
         <main>
           <section
@@ -906,18 +956,27 @@ export function App({ initial = null, initialModal = "" }) {
           >
             {g?.players
               .filter((p) => p.id !== seat)
-              .map((p) => (
+              .map((p) => ({
+                p,
+                deal: offers.some((o) => o.from === p.id)
+                  ? "in"
+                  : offers.some((o) => o.to === p.id)
+                    ? "out"
+                    : null,
+              }))
+              .map(({ p, deal }) => (
                 <Player
                   key={p.id}
                   g={g}
                   p={p}
                   active={p.id === actor.id && !finished}
                   disabled={p.bankrupt || !canTrade}
+                  deal={deal}
                   delay={show.cashDelay}
                   note={
                     p.jail && !walking ? phrases.held : p.bot ? "Бот" : null
                   }
-                  onClick={() => openTrade(p.id)}
+                  onClick={() => (deal ? setModal("offers") : openTrade(p.id))}
                 />
               ))}
           </section>
@@ -943,7 +1002,7 @@ export function App({ initial = null, initialModal = "" }) {
                 )
               }
               controlRef={controls}
-              canRoll={ready && phase === "roll" && !modal}
+              canRoll={ready && toRoll && (!modal || tucked)}
               setGrabbing={setGrabbing}
               onThrow={(gesture) => act("roll", { gesture })}
             />
@@ -969,13 +1028,34 @@ export function App({ initial = null, initialModal = "" }) {
                 {actor && <Piece id={actor.piece ?? actor.id} of={ed} />}
                 <b>{caption}</b>
               </span>
+              {(isLots ||
+                (g.order && !g.move && g.round === 1 && !rolling)) && (
+                <Lots g={g} seat={seat} />
+              )}
               {!!offers.length && (
                 <button
                   className={"notice " + (incoming ? "incoming" : "")}
                   onClick={() => setModal("offers")}
                 >
-                  {incoming ? "Вам предлагают сделку" : "Ваши предложения"} (
-                  {offers.length})
+                  <Handshake size={22} aria-hidden="true" />
+                  {incoming ? (
+                    <Incoming
+                      g={g}
+                      o={offers.find((o) => o.to === seat)}
+                      more={offers.length - 1}
+                    />
+                  ) : (
+                    <span>
+                      Ждём ответа:{" "}
+                      {offers.map((o) => g.players[o.to].name).join(", ")}
+                    </span>
+                  )}
+                </button>
+              )}
+              {tucked && (
+                <button className="notice" onClick={() => setTucked(false)}>
+                  <ChevronUp size={20} aria-hidden="true" />
+                  Вернуться к черновику сделки
                 </button>
               )}
             </div>
@@ -993,9 +1073,14 @@ export function App({ initial = null, initialModal = "" }) {
                     undefined
                   }
                   data-low={
-                    (!shown && (phase === "roll" || finished)) || undefined
+                    (!shown && (toRoll || finished || low)) || undefined
                   }
                 >
+                  {foldable && !low && !show.landing?.deal && (
+                    <button className="fold" onClick={() => setFolded(true)}>
+                      <ChevronDown size={18} /> Свернуть
+                    </button>
+                  )}
                   {shown && (
                     <LotCard
                       key={
@@ -1058,21 +1143,19 @@ export function App({ initial = null, initialModal = "" }) {
                             ) : null}
                             {grabbing ? "Бросить" : actionText}
                           </button>
-                          {myTurn &&
-                            phase === "roll" &&
-                            (!me.jail || grabbing) && (
-                              <button
-                                disabled={!ready}
-                                onClick={() =>
-                                  grabbing
-                                    ? controls.current?.cancel()
-                                    : controls.current?.pickup()
-                                }
-                              >
-                                <HandIcon size={20} />
-                                {grabbing ? "Положить" : "Взять и потрясти"}
-                              </button>
-                            )}
+                          {myTurn && toRoll && (!me.jail || grabbing) && (
+                            <button
+                              disabled={!ready}
+                              onClick={() =>
+                                grabbing
+                                  ? controls.current?.cancel()
+                                  : controls.current?.pickup()
+                              }
+                            >
+                              <HandIcon size={20} />
+                              {grabbing ? "Положить" : "Взять и потрясти"}
+                            </button>
+                          )}
                           {myTurn && isBuy && (
                             <button onClick={() => act("auction")}>
                               На аукцион
@@ -1110,6 +1193,11 @@ export function App({ initial = null, initialModal = "" }) {
                                 Банкротство
                               </button>
                             )}
+                          {low && (
+                            <button onClick={() => setFolded(false)}>
+                              <ChevronUp size={20} /> Развернуть
+                            </button>
+                          )}
                         </>
                       )}
                       {lotButtons && shownOwner === seat && (
@@ -1170,7 +1258,38 @@ export function App({ initial = null, initialModal = "" }) {
             {burst && !auction && !show.sold && (
               <Burst key={burst.id} {...burst} />
             )}
-            {auction && !show.sold && <Auction g={g} seat={seat} act={act} />}
+            {auction &&
+              !show.sold &&
+              (folded ? (
+                <div className="center" data-low>
+                  <p className="prompt">
+                    Торги за «{lot.name}»,{" "}
+                    {auction.bid
+                      ? "ставка " + price(auction.bid)
+                      : "ставок ещё нет"}
+                    .{" "}
+                    {auctionMine
+                      ? "Ваша очередь."
+                      : "Ставит " + actor.name + "."}
+                  </p>
+                  <div className="actions">
+                    <button
+                      className={auctionMine ? "primary big" : "big"}
+                      onClick={() => setFolded(false)}
+                    >
+                      <ChevronUp size={22} />
+                      {auctionMine ? "Сделать ставку" : "Вернуться к торгам"}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <Auction
+                  g={g}
+                  seat={seat}
+                  act={act}
+                  onFold={() => setFolded(true)}
+                />
+              ))}
             {show.sold &&
               (show.sold.swap ? (
                 <Swapped key={show.sold.id} g={g} swap={show.sold.swap} />
@@ -1190,6 +1309,20 @@ export function App({ initial = null, initialModal = "" }) {
           </section>
           <aside className="rail">
             <Bank of={ed} />
+            {tips && tip && !prompt && (
+              <div className="tip" role="note">
+                <Lightbulb size={20} aria-hidden="true" />
+                <span>{tip}</span>
+                <button
+                  className="closeTip"
+                  aria-label="Выключить подсказки"
+                  title="Выключить подсказки. Вернуть их можно в правилах"
+                  onClick={() => setTips(false)}
+                >
+                  <X size={14} strokeWidth={3} />
+                </button>
+              </div>
+            )}
             <button className="logstrip" onClick={() => setModal("history")}>
               <b>
                 <ScrollText size={16} /> Журнал
@@ -1257,6 +1390,7 @@ export function App({ initial = null, initialModal = "" }) {
       {modal && (
         <div
           className="backdrop"
+          hidden={tucked}
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setModal("");
           }}
@@ -1273,19 +1407,30 @@ export function App({ initial = null, initialModal = "" }) {
                 {
                   {
                     room: "Партия " + state?.code,
+                    resign: "Сдаться?",
+                    preview: "Поле и рисунки",
                     editions: "Издание поля",
                     theme: "Оформление",
                     rules: "Правила игры",
                     portfolio: "Инвентарь",
-                    trade: draft?.replyTo
-                      ? "Встречное предложение"
-                      : "Предложить сделку",
+                    trade: draft?.replyTo ? "Встречное предложение" : "Сделка",
                     offers: "Предложения сделок",
                     bankrupt: "Банкротство",
                     history: "Журнал партии",
                   }[modal]
                 }
               </h2>
+              {modal === "trade" && (
+                <button
+                  className="fold"
+                  onClick={() => {
+                    setTucked(true);
+                    setFolded(true);
+                  }}
+                >
+                  <ChevronDown size={18} /> Свернуть
+                </button>
+              )}
               <button
                 aria-label="Закрыть"
                 className="circle"
@@ -1311,6 +1456,44 @@ export function App({ initial = null, initialModal = "" }) {
                 </button>
               </>
             )}
+            {modal === "resign" && (
+              <>
+                <p>
+                  {isDebt && myTurn
+                    ? "Участки перейдут тому, кому вы должны, или на аукцион банка."
+                    : "Ваши здания исчезнут, участки снова станут свободными, монеты вернутся в банк."}{" "}
+                  Партия продолжится без вас, отменить это нельзя.
+                </p>
+                <div className="row">
+                  <button className="primary" onClick={() => setModal("")}>
+                    Играть дальше
+                  </button>
+                  <button
+                    onClick={() => {
+                      act("resign");
+                      setModal("");
+                    }}
+                  >
+                    <Flag size={18} /> Сдаться
+                  </button>
+                </div>
+              </>
+            )}
+            {modal === "preview" && (
+              <Preview
+                of={ed}
+                theme={theme}
+                onChoose={
+                  state && !hosting
+                    ? null
+                    : (edition) => {
+                        if (state) send({ type: "edition", edition });
+                        else setField(edition);
+                        setModal("");
+                      }
+                }
+              />
+            )}
             {modal === "history" && g && (
               <ol>
                 {g.log.map((l, i) => (
@@ -1323,7 +1506,11 @@ export function App({ initial = null, initialModal = "" }) {
                 <p>
                   {finished
                     ? "Партия окончена."
-                    : "Если выйти, вашу партию доиграет бот. Вернуться за стол будет нельзя."}
+                    : hosting
+                      ? "Стол ведёте вы. Если его закрыть, партия остановится для всех, кто за ним сидит."
+                      : me?.bankrupt
+                        ? "Вы выбыли. Партия продолжится без вас."
+                        : "Если выйти, вашу партию доиграет бот. Вернуться за стол будет нельзя."}
                 </p>
                 {backup && (
                   <>
@@ -1340,7 +1527,23 @@ export function App({ initial = null, initialModal = "" }) {
                   <button className="primary" onClick={() => setModal("")}>
                     Остаться
                   </button>
-                  <button onClick={leave}>Выйти в лобби</button>
+                  {g && !finished && !me.bankrupt && (
+                    <button
+                      disabled={!canTrade}
+                      title={
+                        canTrade
+                          ? undefined
+                          : "Дождитесь конца броска, жребия или торгов"
+                      }
+                      onClick={() => setModal("resign")}
+                    >
+                      <Flag size={18} /> Сдаться
+                    </button>
+                  )}
+                  <button onClick={leave}>
+                    <DoorClosed size={18} />
+                    {hosting ? "Закрыть стол" : "Выйти в лобби"}
+                  </button>
                 </div>
               </>
             )}
@@ -1375,16 +1578,27 @@ export function App({ initial = null, initialModal = "" }) {
             )}
             {modal === "rules" && (
               <>
+                <label className="tick">
+                  <input
+                    type="checkbox"
+                    checked={tips}
+                    onChange={(e) => setTips(e.target.checked)}
+                  />
+                  Показывать подсказки во время игры
+                </label>
                 <p>
                   Цель — остаться последним платёжеспособным игроком. Бросайте
                   два кубика, приобретайте свободные участки и получайте аренду.
+                  Перед партией каждый бросает кубики: первым ходит тот, у кого
+                  выпало больше, при равенстве бросают ещё раз.
                 </p>
                 <h3>Экономика</h3>
                 <p>
                   Отказ от покупки запускает аукцион. Полная цветовая группа
-                  позволяет строить равномерно. Здания продаются банку за
-                  половину цены. Залог даёт половину стоимости участка, выкуп
-                  стоит 110% суммы залога.
+                  удваивает аренду пустых участков и позволяет строить
+                  равномерно. Здания продаются банку за половину цены. Залог
+                  даёт половину стоимости участка, выкуп стоит 110% суммы
+                  залога.
                 </p>
                 <h3>Торговля и {cells[10].name.toLowerCase()}</h3>
                 <p>
@@ -1475,6 +1689,7 @@ export function App({ initial = null, initialModal = "" }) {
             )}
             {modal === "trade" && g && (
               <Trade
+                key={draft?.n}
                 g={g}
                 seat={seat}
                 draft={draft}
@@ -1491,7 +1706,7 @@ export function App({ initial = null, initialModal = "" }) {
                 permitted={canTrade}
                 act={act}
                 counter={(data) => {
-                  setDraft(data);
+                  setDraft({ ...data, n: ++serial.current });
                   setModal("trade");
                 }}
               />

@@ -2,7 +2,13 @@
 // about the network: server.js connects sockets to it, and the version without
 // a server (src/link.js) runs it right in the browser.
 import { simulate } from "./physics.js";
-import { createGame, apply, botAction, dress } from "./shared/engine.js";
+import {
+  createGame,
+  apply,
+  botAction,
+  drawLots,
+  dress,
+} from "./shared/engine.js";
 import { freePieces, maxPlayers } from "./shared/board.js";
 import { edition, editions } from "./shared/editions.js";
 import { randomInt, randomUUID } from "./shared/random.js";
@@ -37,7 +43,8 @@ function idle(r) {
     ? p.id
     : null;
 }
-// The one who opened the table runs it, then the first of those who are left.
+// The one who opened the table runs it. A guest on the last place of a saved game may
+// have to give it back, even a host: then it is the first of the others.
 function hostOf(r) {
   const seat =
     r.seats.find((s) => s.key && s.key === r.host) ??
@@ -102,7 +109,10 @@ function announce() {
 }
 function publish(r) {
   const host = hostOf(r),
-    save = r.game?.revision && !r.rolling ? pack(r) : undefined;
+    save =
+      r.game?.revision && r.game.phase !== "order" && !r.rolling
+        ? pack(r)
+        : undefined;
   for (const seat of r.seats)
     if (seat?.ws)
       send(seat.ws, {
@@ -150,13 +160,18 @@ function execute(r, id, action) {
   if (r.rolling) throw Error("Дождитесь остановки кубиков");
   const s = r.game;
   if (action.type === "roll") {
-    if (id !== s.turn || s.phase !== "roll" || s.players[id].bankrupt)
+    if (
+      id !== s.turn ||
+      !["roll", "order"].includes(s.phase) ||
+      s.players[id].bankrupt
+    )
       throw Error("Бросок сейчас недоступен");
     const { frames, values, duration, impacts } = simulate(
       () => randomInt(0x100000000) / 0x100000000,
       action.gesture,
       edition(s.edition).props,
     );
+    const first = s.phase === "order";
     clearTimeout(r.timer);
     r.rolling = {
       type: "DICE_ROLLED",
@@ -173,7 +188,8 @@ function execute(r, id, action) {
       s.resting = frames.at(-1);
       touch(r, id);
       publish(r);
-      schedule(r);
+      // Everybody reads who goes first before a bot does.
+      schedule(r, first && s.phase === "roll" ? 3200 : 0);
     }, duration + 160);
     return;
   }
@@ -215,6 +231,7 @@ function watch(r) {
     clearTimeout(seat.timer);
     if (online && !r.game && !r.saved && !seat.ws) {
       seat.timer = setTimeout(() => {
+        if (seat.key === r.host) return close(r);
         removeSeat(r, seat);
         publish(r);
       }, seatDelay);
@@ -236,6 +253,20 @@ function destroy(r) {
   r.seats.forEach((s) => clearTimeout(s.timer));
   rooms.delete(r.code);
   announce();
+}
+// The table belongs to its host: once they get up, everybody goes back to the lobby.
+function close(r) {
+  const message =
+    "Хозяин закрыл стол." +
+    (r.game && r.game.phase !== "finished"
+      ? " Партия сохранена у хозяина, он может её продолжить."
+      : "");
+  for (const { ws } of r.seats)
+    if (ws) {
+      ws.room = null;
+      send(ws, { type: "left", message });
+    }
+  destroy(r);
 }
 // Before the game the others move up, so seats always match the players to come.
 function removeSeat(r, seat) {
@@ -278,7 +309,10 @@ function quit(ws) {
     seat = r?.seats[ws.seat];
   ws.room = null;
   if (seat?.ws !== ws) return;
-  if (r.host === seat.key) r.host = null;
+  if (r.host === seat.key) {
+    seat.ws = null;
+    return close(r);
+  }
   if (r.saved) {
     vacate(r, seat);
     if (!r.seats.some((s) => s.ws)) return destroy(r);
@@ -338,7 +372,7 @@ function schedule(r, show = 0) {
     s.move?.seq === s.revision
       ? makeRoute({ revision: s.revision - 1, players: s.players }, s, 0)
           .total + (s.move.steps.at(-1).card == null ? 2800 : reading)
-      : show || 1800;
+      : show || (s.phase === "order" ? 700 : 1800);
   r.timer = setTimeout(() => {
     try {
       const a = botAction(s, id);
@@ -362,6 +396,7 @@ function start(r) {
     names.map((_, i) => !r.seats[i]),
     [...taken, ...freePieces(taken)],
   );
+  drawLots(r.game);
   r.id = randomUUID();
   touch(r);
   publish(r);

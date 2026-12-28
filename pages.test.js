@@ -37,9 +37,22 @@ test("a game with bots goes on without a server", async () => {
   const start = await until((m) => m.type === "state");
   assert.equal(start.game.players.length, 3);
   assert.equal(start.edition, "world");
-  say({ type: "action", action: { type: "roll" } });
-  await until((m) => m.rolling);
-  const { save, game } = await until((m) => m.game?.lastRoll && !m.rolling);
+  assert.equal(start.game.phase, "order");
+  // The bots throw for the first move by themselves, a tie is thrown again.
+  let seen = 0;
+  for (;;) {
+    const m = await until(
+      (m) =>
+        m.game &&
+        !m.rolling &&
+        m.game.revision >= seen &&
+        (m.save || m.game.turn === 0),
+    );
+    if (m.save) break;
+    seen = m.game.revision + 1;
+    say({ type: "action", action: { type: "roll" } });
+  }
+  const { save, game } = await until((m) => m.save);
   assert.ok(game.dice.every((d) => d >= 1 && d <= 6));
   say({ type: "leave" });
   await until((m) => m.type === "left");

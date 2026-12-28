@@ -62,6 +62,7 @@ function read(save) {
       jail: !!p.jail,
       jailTurns: p.jailTurns,
       bankrupt: !!p.bankrupt,
+      resigned: !!p.resigned,
       passes: [...p.passes],
       offeredRound: p.offeredRound,
     };
@@ -94,6 +95,7 @@ function read(save) {
   must(int(g.doubles, 0, 2) && int(g.round, 1) && int(g.revision, 0));
   must(g.dice.length === 2 && g.dice.every((d) => int(d, 1, 6)));
   must(g.lastRoll === undefined || int(g.lastRoll, 0));
+  must(g.first === undefined || int(g.first, 0, players.length - 1));
   must(g.log.every((line) => typeof line === "string" && line.length <= 300));
 
   let auction = null,
@@ -139,6 +141,7 @@ function read(save) {
       players,
       assets,
       turn: g.turn,
+      first: g.first,
       phase: g.phase,
       doubles: g.doubles,
       dice: [...g.dice],
