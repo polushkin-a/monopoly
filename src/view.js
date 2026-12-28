@@ -1,5 +1,11 @@
 import * as T from "three";
 
+// Cells are cards: narrow along the edge, deep towards the park. Nine of them and two
+// corners make a side, so their width sets the size of the whole board.
+export const deep = 2.1,
+  pitch = 1.19,
+  half = 4.5 * pitch + deep;
+
 // The jail stands in the corner of its cell next to the park, visitors keep to the
 // two outer sides. Everything is measured from the middle of the cell.
 export const jailAt = [0.3, -0.3];
@@ -31,7 +37,7 @@ export function standing(cell, k, n, wide, jailed) {
     ];
   }
   // On a corner the figurines stand in front of the building.
-  return [x * 0.5, z * 0.48 + (cell % 10 === 0 ? 0.42 : 0), n > 1 ? 0.8 : 1.06];
+  return [x * 0.56, z * 0.54 + (cell % 10 === 0 ? 0.42 : 0), n > 1 ? 0.9 : 1.2];
 }
 
 // Fit the projected top and underside, including the near corners at oblique angles.
@@ -48,13 +54,14 @@ export function fitView(
   canvas = { width, height, left: 0, top: 0 },
 ) {
   camera.updateMatrixWorld();
-  const corner = new T.Vector3();
+  const corner = new T.Vector3(),
+    end = half + 0.2;
   let l = Infinity,
     r = -Infinity,
     b = Infinity,
     t = -Infinity;
-  for (const x of [-6.6, 6.6])
-    for (const z of [-6.6, 6.6])
+  for (const x of [-end, end])
+    for (const z of [-end, end])
       for (const y of [-0.61, 0.62]) {
         corner.set(x, y, z).applyMatrix4(camera.matrixWorldInverse);
         const u = corner.x / -corner.z,

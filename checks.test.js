@@ -11,6 +11,7 @@ import { paintedTile } from "./src/kit.js";
 import {
   boardCamera,
   fitView,
+  half,
   jailAt,
   jailWide,
   standing,
@@ -128,7 +129,7 @@ test("Zoom enlarges the board on every canvas and keeps the aimed point still", 
       at(4, 3).forEach((v, i) => assert.ok(Math.abs(v - aimed[i]) < 1e-6));
     // The board cannot be dragged out of sight.
     view.move(1e5, 1e5);
-    assert.ok(at(-6.6, 0)[0] < 0 && at(0, -6.6)[1] > 0);
+    assert.ok(at(-half - 0.2, 0)[0] < 0 && at(0, -half - 0.2)[1] > 0);
     for (let i = 0; i < 9; i++) view.zoom(0.8);
     assert.ok(span() < before);
     view.reset();
@@ -174,9 +175,9 @@ test("Every edge fits the usable canvas at wide, narrow and rotated zoom setting
         camera.lookAt(0, 0, 0);
         for (const zoom of [0.62, 0.92, 1]) {
           fitView(camera, w, h, zoom);
-          for (const x of [-6.55, 6.55])
+          for (const x of [-half - 0.15, half + 0.15])
             for (const y of [-0.58, 0.4])
-              for (const z of [-6.55, 6.55]) {
+              for (const z of [-half - 0.15, half + 0.15]) {
                 const p = new Vector3(x, y, z).project(camera);
                 assert.ok(Math.max(Math.abs(p.x), Math.abs(p.y)) < 1);
                 assert.ok(
@@ -198,8 +199,10 @@ test("On a full-screen canvas the board stays in the free area between the plate
   camera.position.setFromSphericalCoords(52, 0.46, 0.4);
   camera.lookAt(0, 0, 0);
   const spots = () =>
-    [-6.55, 6.55].flatMap((x) =>
-      [-6.55, 6.55].map((z) => new Vector3(x, 0, z).project(camera)),
+    [-half - 0.15, half + 0.15].flatMap((x) =>
+      [-half - 0.15, half + 0.15].map((z) =>
+        new Vector3(x, 0, z).project(camera),
+      ),
     );
   fitView(camera, w, h);
   const alone = spots().map((p) => [((p.x + 1) * w) / 2, ((1 - p.y) * h) / 2]);

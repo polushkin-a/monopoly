@@ -3,7 +3,15 @@ import FlatDice from "./FlatDice.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import * as T from "three";
 import { field } from "../shared/dice.js";
-import { boardCamera, jailAt, jailWide, standing } from "./view.js";
+import {
+  boardCamera,
+  deep,
+  half,
+  jailAt,
+  jailWide,
+  pitch,
+  standing,
+} from "./view.js";
 import { cellsOf, edition } from "../shared/editions.js";
 import { paintedTile } from "./kit.js";
 import { artFile } from "./Cards.jsx";
@@ -25,11 +33,8 @@ import {
   drawing,
 } from "./garden.js";
 
-// Cells are cards: narrow along the edge, deep towards the park.
-const deep = 2.1,
-  pitch = 0.956,
-  narrow = pitch - 0.026,
-  edge = 6.4 - deep / 2;
+const narrow = pitch - 0.026,
+  edge = half - deep / 2;
 const flatStep = (v) => Math.max(-5, Math.min(5, Math.round(v / pitch)));
 // Where a cell lies on the table: 0 far, 1 right, 2 near, 3 left.
 const sideOf = (i) => (Math.floor(i / 10) + 2) % 4;
@@ -110,7 +115,7 @@ function tileMap(b) {
     row = sideOf(b.i),
     side = !corner && row % 2 === 1,
     long = 650,
-    short = 288,
+    short = 360,
     w = corner || side ? long : short,
     h = corner || !side ? long : short;
   c.width = w * 1.5;
@@ -147,9 +152,9 @@ function tileMap(b) {
     words.forEach((str, k) =>
       text(
         str,
-        words.length > 1 ? 46 : 56,
+        words.length > 1 ? 54 : 66,
         x,
-        y + (k - (words.length - 1) / 2) * 44,
+        y + (k - (words.length - 1) / 2) * 48,
         width,
       ),
     );
@@ -179,9 +184,9 @@ function tileMap(b) {
     q.clip();
     const img = pictures[b.art];
     if (img && b.scene) {
-      // A whole scene is printed from edge to edge and goes a little under the foot.
+      // A whole scene is printed from edge to edge.
       // Above a foot it keeps its width, its top line of sky fills the rest.
-      const room = ph - foot + (foot && 16),
+      const room = ph - foot,
         wide = pw / img.width,
         k = foot ? wide : Math.max(wide, room / img.height),
         gap = room - img.height * k;
@@ -227,44 +232,49 @@ function tileMap(b) {
     text(b.name, 104, w / 2, 500, w - 50);
     text(b.note, 58, w / 2, 588, w - 50, "#4f5a85");
   } else if (side) {
-    // The band faces the park, the words stay at the outer edge.
+    // The band faces the park, the price stays at the outer edge, the name is over both.
     const left = row === 3,
-      pw = b.scene ? 288 : 320;
-    picture(left ? w - band - pw : band, 0, pw, h, 0);
+      foot = cost || b.scene ? 232 : 0,
+      room = w - band,
+      head = 84;
     q.fillStyle = bandColor;
-    if (band) q.fillRect(left ? w - band : 0, 0, band, h);
-    const mark = cost ? 32 : 0,
-      room = w - band - pw - mark,
-      center = left ? mark + room / 2 : w - mark - room / 2;
-    title(center, cost ? 88 : h / 2, room - 14);
-    if (cost) {
-      q.fillStyle = deepTint;
-      q.beginPath();
-      q.roundRect(center - 78, 164, 156, 84, 42);
-      q.fill();
-      text(cost, 64, center, 209, 130, "#fff");
-    }
+    if (band) q.fillRect(left ? room : 0, 0, band, h);
+    text(b.name, 66, band * !left + room / 2, head / 2 + 3, room - 84);
+    picture(left ? foot : band, head, room - foot, h - head, 0);
+    q.fillStyle = cost ? deepTint : bandColor;
+    if (foot) q.fillRect(left ? 0 : w - foot, head, foot, h - head);
+    // The flag of the owner covers the very edge.
+    if (cost)
+      text(
+        cost,
+        84,
+        left ? foot / 2 + 14 : w - foot / 2 - 14,
+        head + (h - head) / 2 + 4,
+        foot - 50,
+        "#fff",
+      );
   } else {
     const top = row === 0,
       start = !top && band ? band : 0,
       end = top ? h - band : h,
-      foot = !cost && !b.scene ? 0 : top ? 92 : 122;
+      foot = !cost && !b.scene ? 0 : top ? 84 : 112;
     q.fillStyle = bandColor;
     if (band) q.fillRect(0, top ? h - band : 0, w, band);
-    title(w / 2, start + 62, w - 18);
-    // Houses on the far band rise in front of the price: leave them room.
-    const lift = top && band ? 30 : 0;
-    picture(0, start + 118, w, end - start - 118, foot + lift);
+    // On the far side the flag of the owner covers the very edge.
+    title(w / 2, start + (top ? 76 : 64), w - 18);
+    // Houses rise in front of the far side: its prices keep off them, all in one line.
+    const lift = top ? 128 - band : 0;
+    picture(0, start + 126, w, end - start - 126, foot + lift);
     if (foot)
-      wave(0, end - foot - lift, w, end, cost ? deepTint : bandColor, 8);
-    if (cost) text(cost, 66, w / 2, end - foot - lift + 50, w - 30, "#fff");
+      wave(0, end - foot - lift, w, end, cost ? deepTint : bandColor, b.scene ? 0 : 8);
+    if (cost) text(cost, 78, w / 2, end - foot - lift + (top ? 44 : 40), w - 30, "#fff");
   }
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   t.anisotropy = 16;
   return t;
 }
-const houseScale = 0.8,
+const houseScale = 0.94,
   up = new T.Vector3(0, 1, 0);
 const spring = (u) =>
   u >= 1 ? 1 : 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2;
@@ -323,7 +333,7 @@ function buildBoard(scene, { cells: plan, pieces }) {
       0.179,
       d + 0.079,
       "#139d85",
-      0.069,
+      0.02,
     );
     trim.visible = false;
     cells.push({ group, base, trim });
@@ -343,15 +353,15 @@ function buildBoard(scene, { cells: plan, pieces }) {
     const flag = cluster(group, 0, 0.098, 0);
     flag.rotation.y = (-side * Math.PI) / 2;
     const out = -deep / 2;
-    const stripe = box(flag, 0, 0.03, out, 0.88, 0.11, 0.17, "#fff", 0.042);
-    box(flag, 0, 0.019, out, narrow, 0.06, 0.215, "#fffdf1", 0.027);
+    const stripe = box(flag, 0, 0.03, out, 1.1, 0.11, 0.17, "#fff", 0.015);
+    box(flag, 0, 0.019, out, narrow, 0.06, 0.215, "#fffdf1", 0.01);
     const lien = box(flag, -0.27, 0.09, out, 0.24, 0.05, 0.1, "#403647");
     // Keep the portrait upright as the board rotates.
     const seal = new T.Sprite(
       new T.SpriteMaterial({ depthWrite: false, transparent: true }),
     );
-    seal.scale.setScalar(0.53);
-    seal.position.set(side % 2 ? 0 : 0.19, 0.21, out - 0.12);
+    seal.scale.setScalar(0.56);
+    seal.position.set(side % 2 ? 0 : 0.36, 0.21, out - 0.14);
     flag.add(seal);
     const lot = cluster(group, u, 0.098, v, houseScale);
     if (side % 2) lot.rotation.y = Math.PI / 2;
@@ -481,10 +491,10 @@ export default function Board({
     sun.position.set(-5, 12, 5);
     sun.castShadow = true;
     Object.assign(sun.shadow.camera, {
-      left: -10,
-      right: 10,
-      top: 10,
-      bottom: -10,
+      left: -11.5,
+      right: 11.5,
+      top: 11.5,
+      bottom: -11.5,
       near: 0.1,
       far: 36,
     });
@@ -768,7 +778,7 @@ export default function Board({
                   rest[1] - bend(path.to)[1],
                   rest[2],
                 ]
-              : [0, 0, 1.06];
+              : [0, 0, 1.2];
         const shift = (shifts[i] ??= goal);
         const ease = reduced ? 1 : 1 - Math.exp(-(t - before) / 85);
         shifts[i] = shift.map((n, k) => n + (goal[k] - n) * ease);

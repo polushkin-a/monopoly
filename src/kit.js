@@ -37,7 +37,7 @@ export function box(g, x, y, z, w, h, d, c, r = 0.05) {
 // the bevel. Vertical walls pick up the edge texels, not a second label.
 export function paintedTile(group, w, d, map) {
   const material = new T.MeshLambertMaterial({ map, color: 0xf5f8ff });
-  const tile = box(group, 0, 0, 0, w, 0.161, d, material, 0.046);
+  const tile = box(group, 0, 0, 0, w, 0.161, d, material, 0.012);
   const { position, uv } = tile.geometry.attributes;
   for (let i = 0; i < position.count; i++) {
     uv.setXY(i, 0.5 + position.getX(i) / w, 0.5 - position.getZ(i) / d);

@@ -12,14 +12,15 @@ import {
 import { deckSize, faces, field } from "../shared/dice.js";
 export * from "./kit.js";
 import { model } from "./figures.js";
+import { deep, half } from "./view.js";
 import { file as publicFile } from "./link.js";
 export { model };
 export { pawn } from "./figures.js";
 
 // The lawn, both in the world and in the park.
 export const floorY = 0.257;
-// The park gives way to the deep cells around it.
-export const parkScale = 0.9;
+// The park, 9.52 wide, fills what the cells leave.
+export const parkScale = (half - deep) / 4.78;
 export const park = (scene) =>
   cluster(scene, 0, floorY * (1 - parkScale), 0, parkScale);
 // A drawing that stands on the board and always faces the camera. The point is the
@@ -81,9 +82,11 @@ export function district(scene, e, look = {}) {
     rim = look.rim ?? "#c38b50";
   const all = cluster(scene, 0, 0, 0);
   let g = all;
-  box(g, 0, -0.234, 0, 13.1, 0.69, 13.1, rim, 0.295);
-  box(g, 0, -0.066, 0, 13.1, 0.416, 13.1, frame, 0.19);
-  box(g, 0, 0.082, 0, 12.86, 0.177, 12.86, rim, 0.086);
+  const wide = 2 * half + 0.3,
+    bed = wide - 0.24;
+  box(g, 0, -0.234, 0, wide, 0.69, wide, rim, 0.09);
+  box(g, 0, -0.066, 0, wide, 0.416, wide, frame, 0.06);
+  box(g, 0, 0.082, 0, bed, 0.177, bed, rim, 0.03);
   g = park(all);
   block(g, 0, 0.14, 0, 9.52, 0.08, 9.52, e.ground ?? look.ground ?? "#99d881");
   const decks = [e.decks.chest, e.decks.chance],
