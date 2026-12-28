@@ -269,6 +269,11 @@ test("React renders initial view, lobby, player actions and dialogs", async () =
     const render = (initial, initialModal = "") =>
       renderToStaticMarkup(React.createElement(App, { initial, initialModal }));
     assert.ok(render(null).includes("Подключение"));
+    // A button in a form sends it unless told otherwise: "+" once started the game.
+    const forms = render(null).match(/<form.*?<\/form>/gs);
+    assert.equal(forms.length, 3);
+    for (const form of forms)
+      assert.equal(form.match(/<button(?![^>]*type="button")/g).length, 1);
     const props = {
       version: 2,
       people: [{ online: true }, { online: true }, { online: true }],

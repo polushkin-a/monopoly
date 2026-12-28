@@ -38,6 +38,7 @@ function Stepper({ value, min, max, onChange, label }) {
   return (
     <div className="stepper" role="group" aria-label={label}>
       <button
+        type="button"
         className="circle"
         aria-label="Меньше"
         disabled={value <= min}
@@ -47,6 +48,7 @@ function Stepper({ value, min, max, onChange, label }) {
       </button>
       <output>{value}</output>
       <button
+        type="button"
         className="circle"
         aria-label="Больше"
         disabled={value >= max}
