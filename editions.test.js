@@ -204,8 +204,9 @@ test("The jail has the name its edition gives it", () => {
   before.doubles = 2;
   const after = structuredClone(before);
   apply(after, 0, { type: "roll" }, Math.random, [1, 1]);
-  assert.ok(after.log.includes("А отправляется на таможню"));
+  assert.ok(after.log.includes("А отправляется в тюрьму"));
   const said = JSON.stringify([after.log, changes(before, after, 0).events]);
-  assert.match(said, /На таможне/);
-  assert.doesNotMatch(said, /тюрьм/i);
+  assert.match(said, /В тюрьме/);
+  assert.match(said, /Депортация в тюрьму/);
+  assert.doesNotMatch(JSON.stringify(editions.world), /тамож|транзит/i);
 });
