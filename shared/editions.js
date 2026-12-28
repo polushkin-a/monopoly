@@ -3,10 +3,10 @@ import { cards } from "./cards.js";
 import { deckSize } from "./dice.js";
 import city from "./editions/city.js";
 import coast from "./editions/coast.js";
-import classic from "./editions/classic.js";
+import world from "./editions/world.js";
 
 // A new edition needs a line above and its name here.
-export const files = { city, coast, classic };
+export const files = { city, coast, world };
 
 const plain = (v) => v && typeof v === "object";
 // A list is replaced as a whole, or changed in parts by an object with numbers as keys.
@@ -28,7 +28,8 @@ export function build(id, own) {
       ...rule,
       color,
       panel,
-      set: rule.group == null ? (name ?? "") : "Квартал «" + name + "»",
+      set:
+        rule.group == null ? (name ?? "") : all.quarter.replace("{name}", name),
       ...all.cells[i],
     };
   });

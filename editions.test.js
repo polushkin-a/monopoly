@@ -6,7 +6,10 @@ import { build, editions, files } from "./shared/editions.js";
 import { maxPlayers, pieceCount } from "./shared/board.js";
 import { cards } from "./shared/cards.js";
 import { simulate } from "./physics.js";
+import { apply, createGame } from "./shared/engine.js";
+import { changes } from "./src/events.js";
 import city from "./shared/editions/city.js";
+import { palettes } from "./src/theme.js";
 
 const icons = new Set(
   [
@@ -14,7 +17,7 @@ const icons = new Set(
   ].map((m) => m[1]),
 );
 // Fields city.js has only in some places.
-const optional = ["note", "model", "art", "name", "about", "visit"];
+const optional = ["note", "model", "art", "scene", "name", "about", "visit"];
 
 export function problems(id, own) {
   const list = [],
@@ -57,6 +60,15 @@ export function problems(id, own) {
   for (const k of ["name", "subtitle"]) text(e[k], k);
   color(e.accent, "accent");
   if (e.ground !== null) color(e.ground, "ground");
+
+  say(
+    e.look.palette in palettes,
+    "look.palette: в src/theme.js нет " + e.look.palette,
+  );
+  say(
+    ["round", "flat"].includes(e.look.style),
+    "look.style: round или flat, а не " + e.look.style,
+  );
 
   if (Array.isArray(own.cells)) count(own.cells, 40, "cells");
   e.cells.forEach((c, i) => {
@@ -182,6 +194,18 @@ test("An edition changes only what it names, and mistakes are found", () => {
   wrong({ cells: { 5: { art: "none" } } }, /^cells\.5\.art: нет файла/);
   wrong({ pieces: [] }, /^pieces: нужно 8/);
   wrong({ accent: "red" }, /^accent/);
+  wrong({ look: { palette: "none" } }, /^look\.palette/);
   wrong({ cards: { doctor: { text: "Минус {cahs}" } } }, /подстановка/);
   wrong({ center: { obstacles: [["house", 1, 9, 0, 1, 1]] } }, /obstacles\.0/);
+});
+
+test("The jail has the name its edition gives it", () => {
+  const before = createGame(["А", "Б"], "world", [false, false]);
+  before.doubles = 2;
+  const after = structuredClone(before);
+  apply(after, 0, { type: "roll" }, Math.random, [1, 1]);
+  assert.ok(after.log.includes("А отправляется на таможню"));
+  const said = JSON.stringify([after.log, changes(before, after, 0).events]);
+  assert.match(said, /На таможне/);
+  assert.doesNotMatch(said, /тюрьм/i);
 });

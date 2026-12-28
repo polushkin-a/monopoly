@@ -36,6 +36,8 @@ function must(ok) {
 // everything unknown is dropped.
 function read(save) {
   const g = save.game;
+  // «Города мира» took the place of «Классика», old saves still name it.
+  if (g.edition === "classic") g.edition = "world";
   must(save.app === "city-estates" && save.version === 1);
   must(/^[\w-]{1,40}$/.test(save.id) && /^\d{6}$/.test(save.code));
   must(int(g.players.length, 2, 6) && int(save.seats.length, 1));

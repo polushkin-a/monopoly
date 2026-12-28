@@ -116,7 +116,7 @@ function landing(g, id, index, step) {
     title = b.set;
     body = g.debt ? "К оплате " + fee(b.amount) : "В банк " + fee(b.amount);
   } else if (kind === "jail") {
-    body = g.players[id].jail ? "Фишка в тюрьме" : look.kinds.jail.visit;
+    body = g.players[id].jail ? "Фишка " + look.phrases.held.toLowerCase() : look.kinds.jail.visit;
   } else body = look.kinds[kind].visit ?? "";
   const summary = kind === "rent" && !g.debt
     ? (step.dice ? step.dice.join(" + ") + " · " : "") +
@@ -164,7 +164,7 @@ export function changes(prev, g, seat, now = 0, reduced = false) {
           10,
         );
       else if (g.debt?.jailMove)
-        add("debt", "Выход из тюрьмы", "Нужно заплатить 50 монет", who, 10);
+        add("debt", look.phrases.release, "Нужно заплатить 50 монет", who, 10);
       else
         add(
           "free",
@@ -202,7 +202,7 @@ export function changes(prev, g, seat, now = 0, reduced = false) {
           });
         add(
           "locked",
-          "В тюрьме",
+          look.phrases.held,
           "Выход за дубль, 50 монет или по карте",
           player,
           10,
@@ -215,7 +215,7 @@ export function changes(prev, g, seat, now = 0, reduced = false) {
   } else if (!rolled && !prev.debt && prev.players[who].jail && !actor.jail)
     add(
       "free",
-      "Выход из тюрьмы",
+      look.phrases.release,
       actor.passes.length < prev.players[who].passes.length
         ? "По карте, без залога"
         : "Залог 50 монет",

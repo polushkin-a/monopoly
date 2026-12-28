@@ -187,9 +187,10 @@ export function Home({
   setProfile,
   invite,
   send,
+  edition,
+  setEdition,
 }) {
   const [bots, setBots] = useState(3),
-    [edition, setEdition] = useState("city"),
     [open, setOpen] = useState(false),
     [code, setCode] = useState(invite ?? "");
   const { name, piece } = profile,

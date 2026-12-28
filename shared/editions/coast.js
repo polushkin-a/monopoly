@@ -8,4 +8,5 @@ export default {
   subtitle: "Лазурный берег",
   accent: "#4cb6e0",
   ground: "#77c9c4",
+  look: { palette: "lagoon" },
 };

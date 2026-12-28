@@ -2,6 +2,7 @@
 // How to make a new one is in EDITIONS.md, "npm run editions" checks the result.
 //
 // art    a drawing, public/art/<name>.webp
+// scene  true: the drawing has its own sky and fills the whole window
 // model  a painted 3D model, public/models/<name>.glb
 // Prices, rents and what a card does are common rules: shared/board.js, shared/cards.js.
 
@@ -15,6 +16,9 @@ export default {
   accent: "#5bb85f",
   // The lawn in the middle. Null: the colour of the chosen palette.
   ground: null,
+  // How buttons, panels and cards look: a palette of src/theme.js until the player picks
+  // another one, and a style: "round" is src/style.css alone, "flat" adds src/flat.css.
+  look: { palette: "midnight", style: "round" },
 
   // Clockwise from the start. note: the second line on a corner.
   // A corner with a model shows it on the board, its drawing stays on the card.
@@ -64,6 +68,8 @@ export default {
     { name: "Ратуша", art: "cell-39" },
   ],
 
+  // How a card names the set of its lot.
+  quarter: "Квартал «{name}»",
   // color: the band, the houses and the hill on the cards. panel: the paper of the cell.
   districts: [
     { name: "Набережная", color: "#4cb6e0", panel: "#ddf1fa" }, // 1, 3
@@ -132,6 +138,10 @@ export default {
   phrases: {
     lap: "Пройден вокзал",
     arrest: "Полицейский отведёт фишку в тюрьму",
+    // After the name of a player.
+    sent: "отправляется в тюрьму",
+    held: "В тюрьме",
+    release: "Выход из тюрьмы",
   },
 
   // art: the portrait on the seals of bought lots. Exactly eight, at a table there are

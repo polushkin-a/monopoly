@@ -108,6 +108,38 @@ function holdPose(h, t, props) {
     ];
   });
 }
+// The server decides every throw, and its answer takes a moment. Until it comes the dice
+// fly on from the hand the way physics.js will most likely send them, then the real
+// flight takes over at the same moment of the throw.
+// ponytail: houses are not in the way of this guess, it lasts a fraction of a second.
+function flyOn(release, t) {
+  const { half, size } = field,
+    edge = half - size / 2;
+  const dt = Math.min(0.05, Math.max(0, t - release.at) / 1000);
+  release.at = Math.max(release.at, t);
+  const bounce = (n, v) => (Math.abs(n) > edge && n * v > 0 ? -0.41 * v : v);
+  release.pose = release.pose.map((row, i) => {
+    const v = release.speed[i],
+      p = row.slice(0, 3).map((n, k) => n + v[k] * dt);
+    v[1] = p[1] < size / 2 && v[1] < 0 ? -0.41 * v[1] : v[1] - 24 * dt;
+    v[0] = bounce(p[0], v[0]);
+    v[2] = bounce(p[2], v[2]);
+    const spin = new Quaternion().setFromAxisAngle(
+      new Vector3(v[2], i ? 3 : -3, -v[0]).normalize(),
+      release.spin * dt,
+    );
+    return [
+      limit(p[0], -edge, edge),
+      Math.max(size / 2, p[1]),
+      limit(p[2], -edge, edge),
+      ...spin
+        .multiply(new Quaternion().fromArray(row, 3))
+        .normalize()
+        .toArray(),
+    ];
+  });
+  return release.pose;
+}
 export function interpolate(a, b, u) {
   return a.map((row, i) => {
     const next = b[i];
@@ -159,6 +191,8 @@ export function bindDice(canvas, live, pick, lock, target = window) {
     nextImpact,
     from,
     started,
+    lead,
+    blend,
     shown = rest;
   const stop = (e) => {
     e.preventDefault();
@@ -248,7 +282,18 @@ export function bindDice(canvas, live, pick, lock, target = window) {
     }
     const now = performance.now(),
       gesture = releaseGesture(hand, now);
-    release = { pose: shown, time: now };
+    // The mean of the speeds simulate() gives a pair thrown like this.
+    release = {
+      pose: shown,
+      time: now,
+      at: now,
+      spin: 5 + gesture.shake * 12,
+      speed: [-1, 1].map((sign) => [
+        gesture.vx + sign * 1.45,
+        2.4 + gesture.shake * 4.4,
+        gesture.vz + sign * 2.1,
+      ]),
+    };
     cancel();
     live.current.onThrow(gesture);
   }
@@ -296,7 +341,10 @@ export function bindDice(canvas, live, pick, lock, target = window) {
         impacts = roll.impacts ?? legacyImpacts(roll.frames, props);
         nextImpact = 0;
         started = t;
-        from = release?.pose ?? shown;
+        from = release ?? { pose: shown };
+        // A thrown pair is in the air already: join its flight where it is by now.
+        lead = release ? Math.min(600, Math.max(0, t - release.time)) : -92;
+        blend = release ? 180 : 92;
         release = null;
       }
       if (release && t - release.time > 1900) release = null;
@@ -317,13 +365,13 @@ export function bindDice(canvas, live, pick, lock, target = window) {
           holdPose(hand, t, props),
           1 - (1 - lift) ** 3,
         );
-      } else if (release) shown = release.pose;
-      else if (roll && (rolling || t - started < roll.duration + 92)) {
-        const elapsed = Math.max(0, t - started - 92);
+      } else if (release) shown = flyOn(release, t);
+      else if (roll && (rolling || t - started < roll.duration - lead)) {
+        const elapsed = Math.max(0, t - started + lead);
         const u =
           Math.min(1, elapsed / roll.duration) * (roll.frames.length - 1);
         const i = Math.floor(u);
-        // Use the animation cursor (including the 92 ms pickup), not the
+        // Use the animation cursor (including the pickup or the lead), not the
         // socket arrival time. Skip stale hits after a suspended tab wakes.
         while (nextImpact < impacts.length && impacts[nextImpact].frame <= u) {
           const hit = impacts[nextImpact++];
@@ -333,14 +381,17 @@ export function bindDice(canvas, live, pick, lock, target = window) {
           )
             live.current.onSound?.(hit.kind, hit.force);
         }
-        shown =
-          t - started < 92
-            ? interpolate(from, roll.frames[0], (t - started) / 92)
-            : interpolate(
-                roll.frames[i],
-                roll.frames[i + 1] || roll.frames[i],
-                u - i,
-              );
+        shown = interpolate(
+          roll.frames[i],
+          roll.frames[i + 1] || roll.frames[i],
+          u - i,
+        );
+        if (t - started < blend)
+          shown = interpolate(
+            from.speed ? flyOn(from, t) : from.pose,
+            shown,
+            (t - started) / blend,
+          );
       } else shown = s.resting ?? (s.lastRoll ? legacyRest(s.dice) : rest);
       return shown;
     },

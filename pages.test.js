@@ -33,10 +33,10 @@ test("a game with bots goes on without a server", async () => {
   };
   await new Promise((resolve) => (ws.onopen = resolve));
   const say = (m) => ws.send(JSON.stringify(m));
-  say({ type: "create", demo: true, bots: 2, edition: "classic", name: "Я" });
+  say({ type: "create", demo: true, bots: 2, edition: "world", name: "Я" });
   const start = await until((m) => m.type === "state");
   assert.equal(start.game.players.length, 3);
-  assert.equal(start.edition, "classic");
+  assert.equal(start.edition, "world");
   say({ type: "action", action: { type: "roll" } });
   await until((m) => m.rolling);
   const { save, game } = await until((m) => m.game?.lastRoll && !m.rolling);
@@ -44,9 +44,12 @@ test("a game with bots goes on without a server", async () => {
   say({ type: "leave" });
   await until((m) => m.type === "left");
   // The save continues the game, as after a reload of the page.
+  // It may also come from the time of an edition that is gone.
+  save.game.edition = "classic";
   say({ type: "restore", save, name: "Я" });
   const again = await until((m) => m.game?.log[0].startsWith("Партия продолж"));
   assert.equal(again.game.round, game.round);
+  assert.equal(again.edition, "world");
   // Getting up closes the table together with its timers.
   inbox.length = 0;
   say({ type: "leave" });

@@ -279,7 +279,7 @@ header,
   text-align: left;
   border-radius: var(--r3);
   background: linear-gradient(
-    90deg,
+    var(--lean, 90deg),
     color-mix(in srgb, var(--pc) 42%, #fff) 72px,
     var(--card) 72px
   );
@@ -287,7 +287,7 @@ header,
 .person:disabled {
   color: var(--ink);
   background: linear-gradient(
-    90deg,
+    var(--lean, 90deg),
     color-mix(in srgb, var(--pc) 42%, #fff) 72px,
     var(--card) 72px
   );
@@ -391,7 +391,7 @@ header,
   min-height: 66px;
   padding: 3px 10px 5px 4px;
   background: linear-gradient(
-    90deg,
+    var(--lean, 90deg),
     color-mix(in srgb, var(--pc) 42%, #fff) 58px,
     var(--card) 58px
   );
@@ -624,6 +624,13 @@ header,
   width: 100%;
   height: 94%;
   object-fit: contain;
+}
+/* A whole scene instead of a cut out drawing. On a wide card its upper part shows. */
+.picture img.scene {
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 6%;
 }
 .hand {
   --cw: 112px;
@@ -865,7 +872,7 @@ header,
   width: 100%;
   height: var(--lot-height, 456px);
   display: grid;
-  grid-template-rows: 38px 146px minmax(0, 1fr);
+  grid-template-rows: 38px var(--shot, 146px) minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
 }
 .center[data-purchase] .prompt {
@@ -892,7 +899,12 @@ header,
   padding: 1px 10px;
 }
 .lotCard .picture {
-  height: 146px;
+  height: var(--shot, 146px);
+}
+/* A scene needs more height than a cut out drawing. A rent notice of two lines
+   leaves no room for that. */
+.lotCard:has(.scene):not(:has(.verdict)) {
+  --shot: 166px;
 }
 .ownerStamp {
   --contact: 540ms;
@@ -1281,6 +1293,7 @@ header,
   border: var(--line);
   border-radius: var(--r2);
   background: linear-gradient(
+    var(--slope, 180deg),
     color-mix(in srgb, var(--pc) 42%, #fff) 48px,
     var(--field) 48px
   );
@@ -1557,6 +1570,7 @@ header,
   color: var(--paper-ink);
   font-weight: 800;
   background: linear-gradient(
+    var(--slope, 180deg),
     color-mix(in srgb, var(--pc) 42%, #fff) 34px,
     var(--card) 34px
   );
@@ -1732,6 +1746,7 @@ header,
   color: var(--ink);
   text-align: center;
   background: linear-gradient(
+    var(--slope, 180deg),
     color-mix(in srgb, var(--pc) 42%, #fff) 116px,
     var(--card) 116px
   );
@@ -1888,6 +1903,7 @@ header,
     min-height: 140px;
     padding: 6px 4px 8px;
     background: linear-gradient(
+      var(--slope, 180deg),
       color-mix(in srgb, var(--pc) 42%, #fff) 74px,
       var(--card) 74px
     );
@@ -2671,7 +2687,7 @@ img.prop {
     padding: 3px 5px 4px 2px;
     border-radius: var(--r2);
     background: linear-gradient(
-      90deg,
+      var(--lean, 90deg),
       color-mix(in srgb, var(--pc) 42%, #fff) 34px,
       var(--card) 34px
     );
@@ -2693,6 +2709,7 @@ img.prop {
     gap: 0;
     padding: 2px 2px 4px;
     background: linear-gradient(
+      var(--slope, 180deg),
       color-mix(in srgb, var(--pc) 42%, #fff) 30px,
       var(--card) 30px
     );
@@ -2847,6 +2864,7 @@ img.prop {
   }
   .bidders li {
     background: linear-gradient(
+      var(--slope, 180deg),
       color-mix(in srgb, var(--pc) 42%, #fff) 32px,
       var(--field) 32px
     );

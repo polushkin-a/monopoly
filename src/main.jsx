@@ -50,11 +50,12 @@ import { alone, local, openSocket, server } from "./link.js";
 import { play, unlockSound } from "./sound.js";
 import { cssVars, modes, palettes, resolve } from "./theme.js";
 import { liquidValue } from "../shared/board.js";
-import { cellsOf, editions } from "../shared/editions.js";
+import { cellsOf, edition, editions } from "../shared/editions.js";
 import { rent } from "../shared/engine.js";
 
 import "@fontsource-variable/nunito";
 import "./style.css";
+import "./flat.css";
 
 const money = (n) => price(n) + " монет";
 const reducedMotion = () =>
@@ -148,7 +149,16 @@ export function App({ initial = null, initialModal = "" }) {
   const [draft, setDraft] = useState(null);
   const [look, setLook] = useState(() => saved("city-theme", {}));
   const [systemDark, setSystemDark] = useState(true);
-  const theme = useMemo(() => resolve(look, systemDark), [look, systemDark]);
+  const [field, setField] = useState("city"),
+    ed = state?.game?.edition || state?.edition || field;
+  // The player's palette is kept for every edition apart.
+  const theme = useMemo(() => {
+    const picked = look.palettes?.[ed] ?? (ed === "city" && look.palette);
+    return resolve(
+      { mode: look.mode, palette: picked || edition(ed).look.palette },
+      systemDark,
+    );
+  }, [look, systemDark, ed]);
   // Everything that is moving on the table right now.
   const [show, setShow] = useState(nothing);
   const [route, setRoute] = useState(null);
@@ -585,8 +595,7 @@ export function App({ initial = null, initialModal = "" }) {
   const g = state?.game,
     me = g?.players[state?.seat],
     current = g?.players[g?.turn],
-    ed = g?.edition || state?.edition || "city",
-    cells = cellsOf(g);
+    { cells, phrases } = edition(ed);
 
   const seat = state?.seat,
     rolling = !!state?.rolling;
@@ -734,6 +743,7 @@ export function App({ initial = null, initialModal = "" }) {
       onPointerDownCapture={sound ? unlockSound : undefined}
       onKeyDownCapture={sound ? unlockSound : undefined}
       data-edition={ed}
+      data-look={edition(ed).look.style}
       data-mode={theme.mode}
       style={cssVars(theme)}
     >
@@ -828,6 +838,8 @@ export function App({ initial = null, initialModal = "" }) {
         </div>
       ) : !state ? (
         <Home
+          edition={field}
+          setEdition={setField}
           key={invite}
           connected={connected}
           tables={tables}
@@ -858,7 +870,9 @@ export function App({ initial = null, initialModal = "" }) {
                   active={p.id === actor.id && !finished}
                   disabled={p.bankrupt || !canTrade}
                   delay={show.cashDelay}
-                  note={p.jail && !walking ? "В тюрьме" : p.bot ? "Бот" : null}
+                  note={
+                    p.jail && !walking ? phrases.held : p.bot ? "Бот" : null
+                  }
                   onClick={() => openTrade(p.id)}
                 />
               ))}
@@ -1138,7 +1152,7 @@ export function App({ initial = null, initialModal = "" }) {
                 me
                 active={actor.id === seat && !finished}
                 delay={show.cashDelay}
-                note={me.jail && !walking ? "В тюрьме" : null}
+                note={me.jail && !walking ? phrases.held : null}
                 onClick={() => setModal("portfolio")}
               />
             )}
@@ -1310,23 +1324,23 @@ export function App({ initial = null, initialModal = "" }) {
                   половину цены. Залог даёт половину стоимости участка, выкуп
                   стоит 110% суммы залога.
                 </p>
-                <h3>Торговля и тюрьма</h3>
+                <h3>Торговля и {cells[10].name.toLowerCase()}</h3>
                 <p>
                   Предлагайте обмен участками и деньгами. Участки группы со
-                  зданиями нельзя обменивать до продажи зданий. В тюрьме можно
-                  заплатить 50, использовать карту выхода или пытаться выбросить
-                  дубль до трёх ходов. После третьей неудачи нужно заплатить и
-                  передвинуться. Три дубля подряд за один ход отправят вас в
-                  тюрьму.
+                  зданиями нельзя обменивать до продажи зданий. {phrases.held}{" "}
+                  можно заплатить 50, использовать карту выхода или пытаться
+                  выбросить дубль до трёх ходов. После третьей неудачи нужно
+                  заплатить и передвинуться. Три дубля подряд за один ход
+                  отправят вас туда же.
                 </p>
                 <h3>Правила City Estates</h3>
                 <p>
                   За прохождение старта начисляется 200. Торги идут по очереди,
                   минимальное повышение 1. За каждый принятый в залоге объект
                   банк сразу удерживает 10% суммы залога с округлением вверх.
-                  Карту выхода из тюрьмы можно хранить и включать в сделку. Сам
-                  залог сохраняется. Обмен отменяется при изменении залога или
-                  утрате платёжеспособности одной из сторон.
+                  Карту выхода можно хранить и включать в сделку. Сам залог
+                  сохраняется. Обмен отменяется при изменении залога или утрате
+                  платёжеспособности одной из сторон.
                 </p>
                 <p>
                   Прототип использует собственные названия и набор событий.
@@ -1357,7 +1371,12 @@ export function App({ initial = null, initialModal = "" }) {
                       <button
                         key={k}
                         aria-pressed={theme.palette === k}
-                        onClick={() => setLook({ ...look, palette: k })}
+                        onClick={() =>
+                          setLook({
+                            ...look,
+                            palettes: { ...look.palettes, [ed]: k },
+                          })
+                        }
                       >
                         <span className="swatch" style={{ background: c.bg }}>
                           <i style={{ background: c.card }} />
@@ -1386,7 +1405,7 @@ export function App({ initial = null, initialModal = "" }) {
                   <>
                     <h3>Поле</h3>
                     <button onClick={() => setModal("editions")}>
-                      Издание: {editions[ed].name}
+                      Издание: {edition(ed).name}
                     </button>
                   </>
                 )}

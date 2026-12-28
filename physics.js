@@ -89,6 +89,9 @@ export function simulate(source = Math.random, raw, props = edition().props) {
   for (let attempt = 0; attempt < 60; attempt++) {
     const world = new World({ gravity: vector(0, -24, 0), allowSleep: true });
     world.solver.iterations = 18;
+    // Compare boxes, not spheres: the walls' spheres reach over the whole park and every
+    // step paid for a full check against each of them. The throws stay the same.
+    world.broadphase.useBoundingBoxes = true;
     Object.assign(world.defaultContactMaterial, {
       friction: 0.41,
       restitution: 0.41,

@@ -120,7 +120,7 @@ function sendJail(s, p) {
   p.jail = true;
   p.jailTurns = 0;
   s.doubles = 0;
-  log(s, p.name + " отправляется в тюрьму");
+  log(s, p.name + " " + look(s.edition).phrases.sent);
 }
 function move(s, p, to) {
   const bonus = to < p.pos;
@@ -386,7 +386,7 @@ export function apply(
     p.passes.shift();
     p.jail = false;
     s.doubles = 0;
-    log(s, p.name + " выходит из тюрьмы по карте");
+    log(s, p.name + " использует карту выхода");
   } else if (
     type === "mortgage" ||
     type === "unmortgage" ||

@@ -1098,9 +1098,24 @@ test("Dragging both dice blocks camera, changes pose, releases once, and cancels
   assert.ok(inputs[0].vx > 0 && inputs[0].shake > 0);
   assert.deepEqual(locks, [true, false, true, false]);
   live.current.canRoll = false;
+  // The pair does not hang in the air while the server is thinking.
+  let start = performance.now(),
+    last = controller.draw(start);
+  for (let i = 0; i < 25; i++) {
+    const next = controller.draw((start += 16));
+    next.forEach((row, k) => {
+      const way = Math.hypot(...[0, 1, 2].map((n) => row[n] - last[k][n]));
+      assert.ok(way > 0.001 && way < 0.6, "step " + i + ": " + way);
+      assert.ok(row[1] >= field.size / 2 && Math.abs(row[0]) < field.half);
+    });
+    last = next;
+  }
   const r = simulate(seeded(96), inputs[0]);
   live.current.rolling = { ...r, id: 1 };
-  const start = performance.now();
+  // The real flight takes over without a jump.
+  controller
+    .draw(start)
+    .forEach((row, k) => assert.ok(Math.abs(row[0] - last[k][0]) < 0.01));
   controller.draw(start);
   const mid = controller.draw(start + 340);
   const end = controller.draw(start + r.duration + 100);

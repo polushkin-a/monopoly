@@ -1,0 +1,158 @@
+/* The "flat" style of an edition (look.style in shared/editions), on top of style.css.
+   Like the drawings: solid colours, slightly crooked wedges, one hard angular shadow
+   and a thin contour. No raised edges, no gloss. Colours still come from the palette. */
+[data-look="flat"] {
+  --r1: 2px;
+  --r2: 3px;
+  --r3: 4px;
+  --lean: 97deg;
+  --slope: 178.5deg;
+  --contour: color-mix(in srgb, var(--card-edge) 80%, var(--ink));
+  --line: 1.5px solid var(--contour);
+  --shade: rgb(10 45 52 / 0.16);
+}
+
+/* Nothing is raised */
+[data-look="flat"]
+  :is(
+    button,
+    .person:disabled,
+    .center,
+    .burst,
+    .nameplate,
+    .ticket,
+    .invited,
+    .invite,
+    .setup,
+    .seats li,
+    .auctionStage,
+    .soldStage,
+    .victory
+  ) {
+  box-shadow: none;
+}
+[data-look="flat"] .bank img {
+  filter: none;
+}
+
+/* Buttons are wedges, each second one leans the other way. A focused button gets its
+   whole box back, or the outline would be cut off. */
+[data-look="flat"] button:not(.paper, .person, .circle, .figurines *, .flat *) {
+  --wedge: polygon(0 3px, 100% 0, calc(100% - 4px) 100%, 3px calc(100% - 2px));
+  border-color: transparent;
+  border-radius: 0;
+  clip-path: var(--wedge);
+}
+[data-look="flat"]
+  button:not(.paper, .person, .circle, .figurines *, .flat *):nth-child(even) {
+  --wedge: polygon(3px 0, 100% 3px, calc(100% - 2px) calc(100% - 2px), 0 100%);
+}
+[data-look="flat"] button:focus-visible {
+  clip-path: none !important;
+}
+[data-look="flat"] button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+[data-look="flat"] button:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+/* The hard shadow on the side of a house, only on the main button */
+[data-look="flat"] .primary:not(:disabled) {
+  background-image: linear-gradient(
+    104deg,
+    transparent calc(100% - 24px),
+    var(--shade) calc(100% - 23.5px)
+  );
+}
+[data-look="flat"] .circle {
+  border-color: transparent;
+}
+
+/* Panels are cut from paper the same way */
+[data-look="flat"]
+  :is(.center:not([data-low]), .ticket, .invite, .setup, .invited) {
+  border-color: transparent;
+  border-radius: 0;
+  clip-path: polygon(
+    0 5px,
+    100% 0,
+    calc(100% - 3px) 100%,
+    4px calc(100% - 4px)
+  );
+}
+[data-look="flat"] .ticket:nth-child(even) {
+  clip-path: polygon(
+    4px 0,
+    100% 5px,
+    calc(100% - 4px) calc(100% - 4px),
+    0 100%
+  );
+}
+[data-look="flat"] :is(.brand, .brandIcon, .round, .turnbar > span, .burst) {
+  border-radius: 3px;
+}
+[data-look="flat"] .person.active::before {
+  border-style: solid;
+  border-width: 3px;
+  border-radius: 6px;
+  inset: -6px;
+}
+
+/* Cards and money */
+[data-look="flat"] .picture {
+  background: #b9dfd6;
+}
+[data-look="flat"] .heldCard {
+  box-shadow: none;
+}
+[data-look="flat"] :is(.tag, .ownerTag, .rates div, .swatch i) {
+  border-radius: 2px;
+}
+[data-look="flat"] :is(.coin i, .flyCoin) {
+  border-color: #a9650f;
+  background: linear-gradient(115deg, var(--coin) 58%, #e59b13 59%);
+}
+[data-look="flat"] .force span {
+  border-radius: 0;
+}
+[data-look="flat"] .force i {
+  background: linear-gradient(
+      90deg,
+      #4f9d78 33%,
+      #f3a032 33.5% 66%,
+      #d9532f 66.5%
+    )
+    0 / 214px;
+}
+[data-look="flat"] :is(.rollTotal, .amount, .stampText) {
+  -webkit-text-stroke-color: #123a42;
+}
+[data-look="flat"] .stampTool {
+  border-radius: 3px;
+  background: linear-gradient(#c9793f 70%, #8a4526 70.5%);
+  box-shadow: none;
+}
+[data-look="flat"] .stampTool i {
+  border-radius: 2px;
+  background: linear-gradient(90deg, #c8402f 60%, #97291f 61%);
+  box-shadow: none;
+}
+[data-look="flat"] .stampTool i::before {
+  background: linear-gradient(105deg, #d9532f 60%, #97291f 61%);
+  box-shadow: none;
+}
+[data-look="flat"] .prop.house {
+  border-radius: 0;
+}
+
+/* A row of crooked houses behind the lobby */
+[data-look="flat"]:has(.lobby)::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: auto 0 0;
+  height: min(24vh, 210px);
+  background: color-mix(in srgb, var(--bg) 88%, #000);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 568 160'%3E%3Cpath d='M0 160V92l8-2 22-34 30 30-3 14 12-2 4-52 20-28 18 30-5 40 14-6 26-20 27 24-2 18 9-1-4-72 10-34 13 33 2 70 12-3 3-26 33-27 25 32-3 22 11 1 5-50 38-6-2-20 6 0 2 19 9 4-4 58 14-3 24-34 28 28-1 13 12 0-6-60 23-31 21 28-8 62 16-4 20-19 29 21-3 15 13-2 3-44 32-13-5 56 20 3V160z'/%3E%3C/svg%3E")
+    0 100% / auto 100% repeat-x;
+}

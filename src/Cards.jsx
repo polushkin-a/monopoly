@@ -134,7 +134,7 @@ export function Player({ g, p, active, me, onClick, disabled, delay, note }) {
             <Ticket
               size={18}
               role="img"
-              aria-label={"Карты выхода из тюрьмы: " + p.passes.length}
+              aria-label={"Карты выхода: " + p.passes.length}
             />
           )}
         </span>
@@ -177,7 +177,11 @@ export function Picture({ b, file }) {
         />
         <path fill="var(--stripe)" d="M0 120V101q30-13 62-5t70-3 68 5v22z" />
       </svg>
-      <img alt="" src={artFile(file ? { art: file } : b)} />
+      <img
+        alt=""
+        className={!file && b.scene ? "scene" : undefined}
+        src={artFile(file ? { art: file } : b)}
+      />
     </span>
   );
 }
@@ -628,8 +632,8 @@ export function Inventory({ g, seat, owned, act, selected, pick }) {
       {me.passes.length > 0 && (
         <p className="passes">
           <Ticket size={20} aria-hidden="true" />
-          Карты выхода из тюрьмы: {me.passes.length}. Используйте в тюрьме или
-          продайте через сделку.
+          Карты выхода: {me.passes.length}. Используйте сами или продайте через
+          сделку.
         </p>
       )}
       {!owned.length && (
@@ -817,7 +821,7 @@ function Column({
           <label>
             Карты выхода
             <select
-              aria-label={heading + ", карты выхода из тюрьмы"}
+              aria-label={heading + ", карты выхода"}
               value={passes}
               onChange={(e) => setPasses(Number(e.target.value))}
             >
