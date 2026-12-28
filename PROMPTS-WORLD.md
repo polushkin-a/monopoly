@@ -464,25 +464,7 @@ Stylized flat vector illustration, modern board game box art. Framed passport ph
 Stylized flat vector illustration, modern board game box art. Old bank safe frozen inside a big melting block of ice, plain gold coins and a red wax seal in front. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant ice blue, with dark grey, ochre yellow, warm red, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
 ```
 
-## Новые истории для карточек, 23
-
-### Чужая розетка, `world-event-power-2`
-
-```text
-Stylized flat vector illustration, modern board game box art. Big round hotel wall socket with a surprised look made only of its holes, a tangled cable with a travel plug that does not fit, three odd adapters beside it. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant ochre yellow, with warm red, light grey, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
-```
-
-### Забастовка, `world-event-transport-2`
-
-```text
-Stylized flat vector illustration, modern board game box art. Airport control tower with its windows shut by wooden boards, a folding chair, a thermos and a megaphone in front of it, a small blue train passing behind. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant warm orange, with royal blue, light grey, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
-```
-
-### Дрон над аэропортом, `world-event-transport-3`
-
-```text
-Stylized flat vector illustration, modern board game box art. Small cheeky quadcopter drone hovering above a row of three parked white airplanes with drooping noses, a red train in front. Slightly tilted lively composition, exaggerated perspective, bold tapered shapes. Solid flat color shapes with sharp edges, two or three solid tones per object, hard angular shadow shapes, thin colored contour lines along the edges of the objects. Rich clean colors: dominant sky blue, with warm red, white, deep teal blue, dark green, cream. One compact group, isolated on a plain white background, fills the frame --ar 1:1 --style raw --stylize 100 --no sky, eiffel tower, glossy highlights, reflections, glow, gradients, 3d render, clay, chibi, vintage poster, sticker, paper texture, black outlines, signature, text, letters, numbers, logo, people
-```
+## Новые истории для карточек, 20
 
 ### Помилование не глядя, `world-event-ticket-2`
 

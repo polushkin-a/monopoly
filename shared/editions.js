@@ -1,5 +1,5 @@
 import { board } from "./board.js";
-import { cards } from "./cards.js";
+import { cards, effects } from "./cards.js";
 import { deckSize } from "./dice.js";
 import city from "./editions/city.js";
 import coast from "./editions/coast.js";
@@ -43,13 +43,20 @@ export function build(id, own) {
     cells,
     cards: cards.map((rule) => {
       const { more = [], ...card } = all.cards[rule.key];
-      const [first, ...rest] = [card, ...more].map((story) => ({
-        ...rule,
-        ...card,
-        ...story,
-        title: fill(rule, story.title),
-        text: fill(rule, story.text),
-      }));
+      const [first, ...rest] = [card, ...more].map((story) => {
+        // A story with an effect of its own drops the one of the rule. One that sends
+        // somewhere shows that cell, not the drawing of the card.
+        const own = effects.some((k) => k in story),
+          does = own ? story : rule;
+        return {
+          ...(own ? { key: rule.key } : rule),
+          ...card,
+          ...(own && story.to != null && { art: undefined }),
+          ...story,
+          title: fill(does, story.title),
+          text: fill(does, story.text),
+        };
+      });
       return { ...first, more: rest };
     }),
     // Everything on the lawn the dice may hit.
@@ -74,7 +81,7 @@ export const editions = Object.fromEntries(
 );
 export const edition = (id) =>
   Object.hasOwn(editions, id ?? "") ? editions[id] : editions.city;
-// A card may have several stories with the same effect. The number of the move picks one,
+// A card may have several stories. The number of the move picks one,
 // so the journal on the server and the card on the screen tell the same story.
 export function cardOf(look, id, seq) {
   const card = look.cards[id],

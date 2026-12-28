@@ -3,6 +3,7 @@
 // cash: coins from (+) or to (-) the bank; each: the same with every other player;
 // to: walk to a cell; near: walk on to the next cell of that type;
 // back: cells to step back; house, hotel: repair rates; jail; pass: leave jail free.
+export const effects = ["cash", "each", "to", "near", "back", "house", "hotel"];
 export const cards = [
   { key: "award", cash: 100 }, // 0
   { key: "repairRoad", house: 40, hotel: 115 }, // 1

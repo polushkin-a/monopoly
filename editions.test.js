@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { build, cardOf, editions, files } from "./shared/editions.js";
 import { maxPlayers, pieceCount } from "./shared/board.js";
-import { cards } from "./shared/cards.js";
+import { cards, decks } from "./shared/cards.js";
 import { simulate } from "./physics.js";
 import { apply, createGame } from "./shared/engine.js";
 import { changes } from "./src/events.js";
@@ -139,6 +139,12 @@ export function problems(id, own) {
       text(story.title, at + ".more." + i + ".title");
       text(story.text, at + ".more." + i + ".text");
       if (story.art) art(story, at + ".more." + i);
+      if ("to" in story)
+        say(e.cells[story.to], at + ".more." + i + ".to: такой клетки нет");
+      say(
+        !c.pass === !story.pass && !c.jail === !story.jail,
+        at + ".more." + i + ": тюрьму и выход из неё менять нельзя",
+      );
     });
   });
 
@@ -230,22 +236,59 @@ test("Stories of a card take turns, the journal and the screen tell the same one
   }
   assert.equal(told.size, 1 + world.cards[24].more.length);
 
-  // Every story is new, fits the card and names the sums of its rule.
-  const stories = new Map(
-    world.cards.flatMap((c) => [c, ...c.more].map((v) => [v.title, v])),
-  );
-  assert.equal(
-    stories.size,
-    [...new Map(world.cards.map((c) => [c.key, c])).values()].flatMap((c) => [
-      c,
-      ...c.more,
-    ]).length,
-  );
-  for (const { title, text, cash, each, house, hotel } of stories.values()) {
-    assert.ok(text.length <= 130, title + ": " + text.length);
-    for (const n of [cash, each, house, hotel])
-      if (n) assert.ok(text.includes(String(Math.abs(n))), title);
+  // Every story fits the card and names its sums. The added ones repeat no city and
+  // no sum, neither of the old cards nor of each other.
+  const unique = [...new Map(world.cards.map((c) => [c.key, c])).values()],
+    more = unique.flatMap((c) => c.more),
+    sums = (c) =>
+      [c.cash, c.each, c.house, c.hotel].filter(Boolean).map(Math.abs);
+  for (const c of [...unique, ...more]) {
+    assert.ok(c.text.length <= 125, c.title + ": " + c.text.length);
+    for (const n of sums(c)) assert.ok(c.text.includes(String(n)), c.title);
   }
+  const seen = new Set(
+    unique.flatMap((c) => [c.title, "to" + c.to, ...sums(c)]),
+  );
+  for (const c of more)
+    for (const v of [
+      c.title,
+      ...(c.to == null ? [] : ["to" + c.to]),
+      ...sums(c),
+    ]) {
+      assert.ok(!seen.has(v), c.title + ": " + v);
+      seen.add(v);
+    }
+});
+
+test("Every added card does what it says", () => {
+  const { world } = editions;
+  for (const type of ["chance", "chest"])
+    for (const id of decks[type])
+      for (let revision = 0; revision < 3; revision++) {
+        const from = type === "chance" ? 7 : 2,
+          before = createGame(["А", "Б", "В"], "world", [false, false, false]);
+        Object.assign(before, { revision, decks: { chance: [], chest: [] } });
+        before.decks[type] = [id];
+        before.players[0].pos = (from + 37) % 40;
+        before.assets[1] = { owner: 0, buildings: 2, mortgaged: false };
+        const after = structuredClone(before);
+        apply(after, 0, { type: "roll" }, Math.random, [1, 2]);
+        const card = cardOf(world, id, after.move.seq),
+          [me, other] = after.players,
+          lap = from === 2 ? 200 : 0,
+          gain = me.cash - 1500 - lap;
+        if (card.cash) assert.equal(gain, card.cash, card.title);
+        if (card.each) assert.equal(other.cash, 1500 - card.each, card.title);
+        if (card.house) assert.equal(gain, -2 * card.house, card.title);
+        if (card.back)
+          assert.equal(after.move.steps[1].to, from - card.back, card.title);
+        if (card.to != null) {
+          assert.equal(me.pos, card.to, card.title);
+          assert.equal(gain, card.to < from ? 200 : 0, card.title);
+        }
+        assert.equal(me.jail, !!card.jail);
+        assert.equal(me.passes.length, card.pass ? 1 : 0);
+      }
 });
 
 test("The jail has the name its edition gives it", () => {
