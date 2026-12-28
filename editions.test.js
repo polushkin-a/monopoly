@@ -1,0 +1,187 @@
+// "npm run editions": checks every edition and lists everything that is wrong at once.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { build, editions, files } from "./shared/editions.js";
+import { maxPlayers, pieceCount } from "./shared/board.js";
+import { cards } from "./shared/cards.js";
+import { simulate } from "./physics.js";
+import city from "./shared/editions/city.js";
+
+const icons = new Set(
+  [
+    ...readFileSync("src/Stage.jsx", "utf8").matchAll(/^ {2}(\w+): \[\w+, "/gm),
+  ].map((m) => m[1]),
+);
+// Fields city.js has only in some places.
+const optional = ["note", "model", "art", "name", "about", "visit"];
+
+export function problems(id, own) {
+  const list = [],
+    say = (ok, text) => ok || list.push(text);
+  const plain = (v) => v && typeof v === "object" && !Array.isArray(v);
+  // A misspelt name would silently leave everything as it is in city.js.
+  (function known(part, base, path) {
+    for (const k in part) {
+      const at = path + k;
+      if (!(k in base) && !(path && optional.includes(k)))
+        list.push(at + ": в city.js такого поля нет");
+      else if (plain(part[k]) && base[k]) known(part[k], base[k], at + ".");
+    }
+  })(own, city, "");
+  if (list.length) return list;
+
+  let e;
+  try {
+    e = build(id, own);
+  } catch (error) {
+    return ["Издание не собирается: " + error.message];
+  }
+  const text = (v, at) =>
+    say(
+      typeof v === "string" && v.trim() && !/[{}]|undefined|NaN/.test(v),
+      at + ": нет текста или в нём осталась неизвестная {подстановка}",
+    );
+  const color = (v, at) =>
+    say(/^#[0-9a-f]{6}$/i.test(v), at + ": нужен цвет вида #4cb6e0");
+  const file = (dir, name, type, at) =>
+    say(
+      name && existsSync("public/" + dir + "/" + name + type),
+      at + ": нет файла public/" + dir + "/" + name + type,
+    );
+  const art = (x, at) => file("art", x.art, ".webp", at + ".art");
+  const model = (x, at) => file("models", x.model, ".glb", at + ".model");
+  const count = (v, n, at) =>
+    say(v.length === n, at + ": нужно " + n + ", сейчас " + v.length);
+
+  for (const k of ["name", "subtitle"]) text(e[k], k);
+  color(e.accent, "accent");
+  if (e.ground !== null) color(e.ground, "ground");
+
+  if (Array.isArray(own.cells)) count(own.cells, 40, "cells");
+  e.cells.forEach((c, i) => {
+    const at = "cells." + i;
+    text(c.name, at + ".name");
+    art(c, at);
+    if (c.model) model(c, at);
+    if (i % 10 === 0) text(c.note, at + ".note");
+    else say(!c.model, at + ".model: модель можно поставить только на угол");
+  });
+  count(e.districts, 8, "districts");
+  for (const [part, group] of [
+    ["districts", e.districts],
+    ["kinds", e.kinds],
+  ])
+    for (const k in group) {
+      color(group[k].color, part + "." + k + ".color");
+      color(group[k].panel, part + "." + k + ".panel");
+    }
+  e.districts.forEach((d, i) => text(d.name, "districts." + i + ".name"));
+  for (const k in city.kinds)
+    for (const field in city.kinds[k])
+      if (field === "units") {
+        count(e.kinds[k].units, 2, "kinds." + k + ".units");
+        e.kinds[k].units.forEach((u) => text(u, "kinds." + k + ".units"));
+      } else text(e.kinds[k][field], "kinds." + k + "." + field);
+  for (const k in city.phrases) text(e.phrases[k], "phrases." + k);
+
+  count(e.pieces, pieceCount, "pieces");
+  e.pieces.forEach((p, i) => {
+    const at = "pieces." + i;
+    text(p.name, at + ".name");
+    color(p.color, at + ".color");
+    model(p, at);
+    art(p, at);
+  });
+  say(
+    new Set(e.pieces.map((p) => p.color)).size === e.pieces.length,
+    "pieces: цвета фишек должны быть разными",
+  );
+  model(e.officer, "officer");
+  color(e.officer.color, "officer.color");
+  say(
+    new Set(e.bots).size >= maxPlayers - 1,
+    "bots: нужно не меньше " + (maxPlayers - 1) + " разных имён",
+  );
+  e.bots.forEach((b, i) => text(b, "bots." + i));
+  text(e.bank.name, "bank.name");
+  art(e.bank, "bank");
+
+  e.cards.forEach((c) => {
+    const at = "cards." + c.key;
+    text(c.title, at + ".title");
+    text(c.text, at + ".text");
+    say(icons.has(c.icon), at + ".icon: в src/Stage.jsx нет " + c.icon);
+    if (c.art) art(c, at);
+    else say(c.to != null || c.jail, at + ".art: у карточки нет рисунка");
+  });
+
+  model(e.center, "center");
+  color(e.center.paving, "center.paving");
+  say(Number.isFinite(e.center.lawn), "center.lawn: нужно число");
+  for (const k of ["chest", "chance"]) {
+    art(e.decks[k], "decks." + k);
+    color(e.decks[k].color, "decks." + k + ".color");
+  }
+  const edge = 4.76,
+    half = (v) => v / 2;
+  let solid = true;
+  e.props.forEach((p, i) => {
+    const at = e.decks[p.kind] ? "decks." + p.kind : "center.obstacles." + i;
+    const ok =
+      [p.x, p.z, p.w, p.d, p.h].every(Number.isFinite) &&
+      p.w > 0 &&
+      p.d > 0 &&
+      p.h > 0 &&
+      Math.abs(p.x) + half(p.w) <= edge &&
+      Math.abs(p.z) + half(p.d) <= edge;
+    solid &&= ok;
+    say(ok, at + ": границы перепутаны или выходят за край парка (±4.76)");
+    say(
+      e.decks[p.kind] || ["house", "round", "fountain"].includes(p.kind),
+      at + ": вид препятствия house, round или fountain, а не " + p.kind,
+    );
+  });
+  if (solid)
+    try {
+      for (let i = 0; i < 40; i++) simulate(Math.random, undefined, e.props);
+    } catch {
+      list.push("center.obstacles: кубикам негде остановиться");
+    }
+  return [...new Set(list)];
+}
+
+for (const [id, own] of Object.entries(files))
+  test("Издание «" + editions[id].name + "» (" + id + ") собрано", () => {
+    const list = problems(id, own);
+    assert.equal(list.length, 0, "\n" + list.join("\n"));
+  });
+
+test("An edition changes only what it names, and mistakes are found", () => {
+  const own = {
+    cells: { 3: { name: "Мол" }, 24: { name: "Аквапарк" } },
+    pieces: { 0: { name: "Краб" } },
+    cards: { doctor: { title: "Солнечный ожог" } },
+  };
+  const e = build("test", own);
+  assert.deepEqual(problems("test", own), []);
+  assert.equal(e.cells[3].name, "Мол");
+  assert.equal(e.cells[3].art, "cell-03");
+  assert.equal(e.cells[3].rent, editions.city.cells[3].rent);
+  assert.equal(e.pieces[0].model, "piece-0");
+  // The name of the cell gets into the text of its card, the sum comes from the rules.
+  const card = (key) => e.cards[cards.findIndex((c) => c.key === key)];
+  assert.match(card("circus").text, /«Аквапарк»/);
+  assert.equal(card("doctor").text, "Оплатите визит к врачу: 50 монет");
+  assert.equal(editions.city.cells[3].name, "Маяк");
+
+  const wrong = (own, pattern) =>
+    assert.match(problems("test", own).join("\n"), pattern);
+  wrong({ peices: {} }, /^peices: в city\.js/);
+  wrong({ cards: { docter: {} } }, /^cards\.docter/);
+  wrong({ cells: { 5: { art: "none" } } }, /^cells\.5\.art: нет файла/);
+  wrong({ pieces: [] }, /^pieces: нужно 8/);
+  wrong({ accent: "red" }, /^accent/);
+  wrong({ cards: { doctor: { text: "Минус {cahs}" } } }, /подстановка/);
+  wrong({ center: { obstacles: [["house", 1, 9, 0, 1, 1]] } }, /obstacles\.0/);
+});

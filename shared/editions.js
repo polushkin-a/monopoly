@@ -1,0 +1,74 @@
+import { board } from "./board.js";
+import { cards } from "./cards.js";
+import { deckSize } from "./dice.js";
+import city from "./editions/city.js";
+import coast from "./editions/coast.js";
+import classic from "./editions/classic.js";
+
+// A new edition needs a line above and its name here.
+export const files = { city, coast, classic };
+
+const plain = (v) => v && typeof v === "object";
+// A list is replaced as a whole, or changed in parts by an object with numbers as keys.
+function merge(base, own) {
+  if (own === undefined) return base;
+  if (!plain(base) || !plain(own) || Array.isArray(own)) return own;
+  const all = Array.isArray(base) ? [...base] : { ...base };
+  for (const k in own) all[k] = merge(base[k], own[k]);
+  return all;
+}
+// Names, drawings and colours are put on top of the rules: a cell or a card of an edition
+// has everything the screen needs.
+export function build(id, own) {
+  const all = merge(city, own);
+  const cells = board.map((rule, i) => {
+    const { color, panel, name } =
+      all.districts[rule.group] ?? all.kinds[rule.type];
+    return {
+      ...rule,
+      color,
+      panel,
+      set: rule.group == null ? (name ?? "") : "Квартал «" + name + "»",
+      ...all.cells[i],
+    };
+  });
+  const fill = (rule, text) =>
+    text.replace(/\{(\w+)\}/g, (_, k) =>
+      k === "to" ? cells[rule.to]?.name : Math.abs(rule[k]),
+    );
+  return {
+    ...all,
+    id,
+    cells,
+    cards: cards.map((rule) => {
+      const card = all.cards[rule.key];
+      return {
+        ...rule,
+        ...card,
+        title: fill(rule, card.title),
+        text: fill(rule, card.text),
+      };
+    }),
+    // Everything on the lawn the dice may hit.
+    props: [
+      ...all.center.obstacles.map(([kind, x0, x1, z0, z1, h]) => ({
+        kind,
+        x: (x0 + x1) / 2,
+        z: (z0 + z1) / 2,
+        w: x1 - x0,
+        d: z1 - z0,
+        h,
+      })),
+      ...["chest", "chance"].map((kind) => {
+        const [x, z] = all.decks[kind].at;
+        return { kind, x, z, ...deckSize };
+      }),
+    ],
+  };
+}
+export const editions = Object.fromEntries(
+  Object.entries(files).map(([id, own]) => [id, build(id, own)]),
+);
+export const edition = (id) =>
+  Object.hasOwn(editions, id ?? "") ? editions[id] : editions.city;
+export const cellsOf = (game) => edition(game?.edition).cells;
