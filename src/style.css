@@ -1789,7 +1789,7 @@ header,
 }
 .hero .figurines {
   display: grid;
-  grid-template-columns: repeat(8, auto);
+  grid-template-columns: repeat(9, auto);
   padding-top: 16px;
 }
 .hero .piece {
@@ -2046,7 +2046,7 @@ header,
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: repeat(8, auto);
+  grid-template-columns: repeat(9, auto);
   justify-content: start;
 }
 .myPiece .piece {

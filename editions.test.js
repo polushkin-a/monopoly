@@ -212,7 +212,7 @@ test("An edition changes only what it names, and mistakes are found", () => {
   wrong({ peices: {} }, /^peices: в city\.js/);
   wrong({ cards: { docter: {} } }, /^cards\.docter/);
   wrong({ cells: { 5: { art: "none" } } }, /^cells\.5\.art: нет файла/);
-  wrong({ pieces: [] }, /^pieces: нужно 16/);
+  wrong({ pieces: [] }, /^pieces: нужно 17/);
   wrong({ accent: "red" }, /^accent/);
   wrong({ look: { palette: "none" } }, /^look\.palette/);
   wrong({ cards: { doctor: { text: "Минус {cahs}" } } }, /подстановка/);

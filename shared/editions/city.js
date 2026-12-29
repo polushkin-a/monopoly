@@ -163,6 +163,7 @@ export default {
     { name: "Поезд", color: "#475569", art: "world/piece-5" },
     { name: "Яхта", color: "#0e7490", art: "world/piece-6" },
     { name: "Камера", color: "#be185d", art: "world/piece-7" },
+    { name: "Котик", color: "#6d28d9", art: "world/piece-8" },
   ],
   // Takes figurines to the jail.
   officer: { model: "officer", color: "#33509f" },

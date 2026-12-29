@@ -127,7 +127,12 @@ export default {
   },
 
   // Дорожные вещи вперёд, звери за ними
-  pieces: [...city.pieces.slice(8), ...city.pieces.slice(0, 8)],
+  // Saves keep the number of a piece, so new ones go to the end.
+  pieces: [
+    ...city.pieces.slice(8, 16),
+    ...city.pieces.slice(0, 8),
+    ...city.pieces.slice(16),
+  ],
 
   bots: ["Дипломат", "Пилигрим", "Авиатор", "Капитан", "Кочевник"],
   bank: { name: "Центробанк", art: "world/bank" },
