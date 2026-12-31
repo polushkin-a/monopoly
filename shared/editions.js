@@ -6,7 +6,7 @@ import coast from "./editions/coast.js";
 import world from "./editions/world.js";
 
 // A new edition needs a line above and its name here.
-export const files = { city, coast, world };
+export const files = { world, city, coast };
 
 const plain = (v) => v && typeof v === "object";
 // A list is replaced as a whole, or changed in parts by an object with numbers as keys.

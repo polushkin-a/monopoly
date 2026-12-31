@@ -183,7 +183,7 @@ export function App({ initial = null, initialModal = "" }) {
   const [draft, setDraft] = useState(null);
   const [look, setLook] = useState(() => saved("city-theme", {}));
   const [systemDark, setSystemDark] = useState(true);
-  const [field, setField] = useState("city"),
+  const [field, setField] = useState("world"),
     ed = state?.game?.edition || state?.edition || field;
   // The player's palette is kept for every edition apart.
   const theme = useMemo(() => {
